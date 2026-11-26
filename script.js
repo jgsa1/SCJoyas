@@ -16,6 +16,13 @@ const STORAGE_KEYS = {
     ILLUSTRATIVE_SEEDED: 'scjoyas_ilustrativas_v1'
 };
 
+const API_ENDPOINTS = {
+    REGISTER: '/api/auth/register',
+    LOGIN: '/api/auth/login',
+    USERS: '/api/users',
+    USER_CART: (email) => `/api/users/${encodeURIComponent(email)}/cart`
+};
+
 const DEFAULT_IMAGE = '';
 
 function makeJewelryIllustration(variant = 'necklace') {
@@ -161,6 +168,7 @@ let viewingClientPanel = false;
 let selectedCategoryFilter = '';
 let pendingUploadedDataUrl = '';
 let savedImageReady = '';
+let cachedServerUsers = null;
 
 // Elementos del DOM
 const storeView = document.getElementById('storeView');
@@ -272,6 +280,23 @@ const imgPreviewBox = document.getElementById('imgPreviewBox');
 const imgPreviewEl = document.getElementById('imgPreviewEl');
 const clearImgBtn = document.getElementById('clearImgBtn');
 
+function normalizeEmail(email) {
+    return (email || '').trim().toLowerCase();
+}
+
+function normalizeUserRecord(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const email = normalizeEmail(raw.email || raw.correo);
+    if (!email) return null;
+    return {
+        name: (raw.name || raw.nombre || 'Cliente').trim(),
+        email,
+        password: raw.password || '',
+        role: raw.role || 'user',
+        cart: Array.isArray(raw.cart) ? raw.cart : []
+    };
+}
+
 function seedIllustrativeDataIfNeeded() {
     if (localStorage.getItem(STORAGE_KEYS.ILLUSTRATIVE_SEEDED)) return;
 
@@ -288,21 +313,180 @@ function seedIllustrativeDataIfNeeded() {
     localStorage.setItem(STORAGE_KEYS.ILLUSTRATIVE_SEEDED, '1');
 }
 
-function getUsers() {
+function getLocalUsers() {
     try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS)) || [];
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS)) || [];
+        return parsed.map(normalizeUserRecord).filter(Boolean);
     } catch {
         return [];
     }
 }
 
+function saveLocalUsers(users) {
+    const clean = (Array.isArray(users) ? users : []).map(normalizeUserRecord).filter(Boolean);
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(clean));
+}
+
+function getUsers() {
+    if (Array.isArray(cachedServerUsers)) {
+        return cachedServerUsers;
+    }
+    return getLocalUsers();
+}
+
 function saveUsers(users) {
-    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    const clean = (Array.isArray(users) ? users : []).map(normalizeUserRecord).filter(Boolean);
+    cachedServerUsers = clean;
+    saveLocalUsers(clean);
+}
+
+async function fetchUsersFromServer() {
+    try {
+        const res = await fetch(API_ENDPOINTS.USERS);
+        if (!res.ok) return null;
+        const data = await res.json().catch(() => null);
+        const list = Array.isArray(data) ? data : (Array.isArray(data && data.users) ? data.users : null);
+        if (!list) return null;
+        const normalized = list.map(normalizeUserRecord).filter(Boolean);
+        cachedServerUsers = normalized;
+        saveLocalUsers(normalized);
+        return normalized;
+    } catch {
+        return null;
+    }
+}
+
+async function syncUserCartToServer(email, cart) {
+    const cleanEmail = normalizeEmail(email);
+    if (!cleanEmail) return;
+    try {
+        await fetch(API_ENDPOINTS.USER_CART(cleanEmail), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: cleanEmail, cart })
+        });
+    } catch {
+        // Mantiene respaldo local si el endpoint aún no responde
+    }
+}
+
+async function registerClientRequest({ name, email, password }) {
+    const cleanEmail = normalizeEmail(email);
+    const cleanName = (name || 'Cliente').trim() || 'Cliente';
+    const localUsers = getLocalUsers();
+
+    try {
+        const res = await fetch(API_ENDPOINTS.REGISTER, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: cleanName,
+                email: cleanEmail,
+                password
+            })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 409) {
+            return {
+                ok: false,
+                message: data.message || 'Ese correo ya está registrado.'
+            };
+        }
+
+        if (res.ok) {
+            const createdUser = normalizeUserRecord(data.user || {
+                name: cleanName,
+                email: cleanEmail,
+                role: 'user',
+                cart: []
+            });
+            const mergedLocal = [
+                ...localUsers.filter(u => u.email !== cleanEmail),
+                ...(createdUser ? [createdUser] : [])
+            ];
+            saveUsers(mergedLocal);
+            return { ok: true, user: createdUser };
+        }
+
+        if (res.status >= 400 && res.status < 500) {
+            return {
+                ok: false,
+                message: data.message || 'No se pudo crear la cuenta.'
+            };
+        }
+    } catch {
+        // Respaldo local si la red o el servidor no están disponibles
+    }
+
+    if (localUsers.some(u => u.email === cleanEmail)) {
+        return { ok: false, message: 'Ese correo ya está registrado.' };
+    }
+
+    const fallbackUser = {
+        name: cleanName,
+        email: cleanEmail,
+        password,
+        role: 'user',
+        cart: []
+    };
+    saveUsers([...localUsers, fallbackUser]);
+    return { ok: true, user: fallbackUser };
+}
+
+async function loginClientRequest({ email, password }) {
+    const cleanEmail = normalizeEmail(email);
+    const localUsers = getLocalUsers();
+
+    try {
+        const res = await fetch(API_ENDPOINTS.LOGIN, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: cleanEmail, password })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.user) {
+            const serverUser = normalizeUserRecord(data.user);
+            if (serverUser) {
+                const existingLocal = localUsers.find(u => u.email === cleanEmail);
+                const mergedCart = serverUser.cart.length > 0
+                    ? serverUser.cart
+                    : (existingLocal && Array.isArray(existingLocal.cart) ? existingLocal.cart : []);
+                const fullUser = { ...serverUser, cart: mergedCart };
+                saveUsers([
+                    ...localUsers.filter(u => u.email !== cleanEmail),
+                    fullUser
+                ]);
+                return { ok: true, user: fullUser };
+            }
+        }
+
+        if (res.status === 401 || res.status === 404) {
+            return { ok: false, message: data.message || 'Correo o contraseña incorrectos.' };
+        }
+    } catch {
+        // Respaldo local si la API no está disponible
+    }
+
+    const foundUser = localUsers.find(u => u.email === cleanEmail && u.password === password);
+    if (!foundUser) {
+        return { ok: false, message: 'Correo o contraseña incorrectos.' };
+    }
+
+    return { ok: true, user: foundUser };
 }
 
 function getSession() {
     try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION)) || null;
+        const session = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION)) || null;
+        if (!session) return null;
+        return {
+            ...session,
+            email: normalizeEmail(session.email)
+        };
     } catch {
         return null;
     }
@@ -433,7 +617,19 @@ function setActiveCartItems(cart) {
         if (idx !== -1) {
             users[idx].cart = cart;
             saveUsers(users);
+        } else {
+            saveUsers([
+                ...users,
+                {
+                    name: session.name || 'Cliente',
+                    email: session.email,
+                    password: '',
+                    role: 'user',
+                    cart
+                }
+            ]);
         }
+        syncUserCartToServer(session.email, cart);
     } else {
         saveGuestCart(cart);
     }
@@ -1173,6 +1369,14 @@ function renderAdminDashboard() {
 
     renderMosaic();
     renderAdminProductsManage();
+
+    fetchUsersFromServer().then(freshUsers => {
+        if (!Array.isArray(freshUsers) || !viewingAdminPanel) return;
+        if (totalUsersCount) totalUsersCount.textContent = freshUsers.length;
+        if (activeCartsCount) {
+            activeCartsCount.textContent = freshUsers.filter(u => Array.isArray(u.cart) && u.cart.length > 0).length;
+        }
+    });
 }
 
 function updateViewVisibility() {
@@ -1226,7 +1430,10 @@ function updateViewVisibility() {
 
 function setSession(session) {
     if (session) {
-        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({
+            ...session,
+            email: normalizeEmail(session.email)
+        }));
     } else {
         localStorage.removeItem(STORAGE_KEYS.SESSION);
     }
@@ -1386,6 +1593,14 @@ function applyBrandLogo() {
 document.addEventListener('DOMContentLoaded', () => {
     seedIllustrativeDataIfNeeded();
     applyBrandLogo();
+    fetchUsersFromServer().then(users => {
+        if (Array.isArray(users)) {
+            syncCartBadges();
+            renderStoreCart();
+            renderClientDashboard();
+            if (viewingAdminPanel) renderAdminDashboard();
+        }
+    });
 
     const openMenuBtn = document.getElementById('openMenuBtn');
     const sideDrawer = document.getElementById('sideDrawer');
@@ -1590,14 +1805,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    authForm.addEventListener('submit', (e) => {
+    authForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         clearFeedback();
 
-        const email = authEmail.value.trim().toLowerCase();
+        const email = normalizeEmail(authEmail.value);
         const password = authPassword.value;
         const name = authName.value.trim();
-        const adminEmailLower = ADMIN_EMAIL.trim().toLowerCase();
+        const adminEmailLower = normalizeEmail(ADMIN_EMAIL);
 
         if (currentMode === 'register') {
             if (email === adminEmailLower) {
@@ -1605,24 +1820,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const users = getUsers();
-            if (users.some(u => u.email === email)) {
-                showFeedback('Ese correo ya está registrado.');
+            if (authSubmitBtn) authSubmitBtn.disabled = true;
+            const regResult = await registerClientRequest({ name, email, password });
+            if (authSubmitBtn) authSubmitBtn.disabled = false;
+
+            if (!regResult.ok) {
+                showFeedback(regResult.message || 'Ese correo ya está registrado.');
                 return;
             }
 
-            const combinedCart = mergeCarts([], getGuestCart());
-            const newUser = {
-                name: name || 'Cliente',
-                email,
-                password,
-                role: 'user',
-                cart: combinedCart
-            };
-
-            users.push(newUser);
-            saveUsers(users);
-            saveGuestCart([]);
+            const guestItems = getGuestCart();
+            if (guestItems.length > 0) {
+                const combinedCart = mergeCarts([], guestItems);
+                const users = getUsers();
+                const idx = users.findIndex(u => u.email === email);
+                if (idx !== -1) {
+                    users[idx].cart = combinedCart;
+                    saveUsers(users);
+                }
+                syncUserCartToServer(email, combinedCart);
+                saveGuestCart([]);
+            }
 
             setSession(null);
             currentMode = 'login';
@@ -1652,20 +1870,28 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const users = getUsers();
-        const foundUserIndex = users.findIndex(u => u.email === email && u.password === password);
+        if (authSubmitBtn) authSubmitBtn.disabled = true;
+        const loginResult = await loginClientRequest({ email, password });
+        if (authSubmitBtn) authSubmitBtn.disabled = false;
 
-        if (foundUserIndex === -1) {
-            showFeedback('Correo o contraseña incorrectos.');
+        if (!loginResult.ok || !loginResult.user) {
+            showFeedback((loginResult && loginResult.message) || 'Correo o contraseña incorrectos.');
             return;
         }
 
-        const foundUser = users[foundUserIndex];
+        const foundUser = loginResult.user;
         const guestItems = getGuestCart();
         if (guestItems.length > 0) {
             foundUser.cart = mergeCarts(foundUser.cart, guestItems);
-            users[foundUserIndex] = foundUser;
-            saveUsers(users);
+            const users = getUsers();
+            const idx = users.findIndex(u => u.email === foundUser.email);
+            if (idx !== -1) {
+                users[idx] = foundUser;
+                saveUsers(users);
+            } else {
+                saveUsers([...users, foundUser]);
+            }
+            syncUserCartToServer(foundUser.email, foundUser.cart);
             saveGuestCart([]);
         }
 
