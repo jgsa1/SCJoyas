@@ -1,5 +1,6 @@
 require('dotenv').config();
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const cors = require('cors');
 const { Pool } = require('pg');
@@ -8,9 +9,9 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
-// Sirve el frontend estático (index.html, CSS, JS, imágenes) desde la carpeta raíz del proyecto
+// Sirve el frontend estático (index.html / indice.html, CSS, JS, imágenes) desde la carpeta raíz del proyecto
 app.use(express.static(path.join(__dirname, '..')));
 
 const pool = new Pool({
@@ -18,7 +19,23 @@ const pool = new Pool({
   ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false,
 });
 
-// Crea la tabla joyas si aún no existe en PostgreSQL
+function normalizeEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+function formatUserRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    name: row.nombre || 'Cliente',
+    email: normalizeEmail(row.correo),
+    role: row.rol || 'user',
+    cart: Array.isArray(row.carrito) ? row.carrito : [],
+    creado_en: row.creado_en,
+  };
+}
+
+// Crea las tablas joyas y usuarios si aún no existen en PostgreSQL
 async function inicializarBaseDeDatos() {
   try {
     await pool.query(`
@@ -29,7 +46,25 @@ async function inicializarBaseDeDatos() {
         creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
-    console.log('Tabla "joyas" verificada/lista en PostgreSQL');
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS usuarios (
+        id SERIAL PRIMARY KEY,
+        nombre VARCHAR(255) NOT NULL,
+        correo VARCHAR(255) UNIQUE NOT NULL,
+        contrasena TEXT NOT NULL,
+        rol VARCHAR(30) NOT NULL DEFAULT 'user',
+        carrito JSONB NOT NULL DEFAULT '[]'::jsonb,
+        creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_correo_lower
+      ON usuarios (LOWER(TRIM(correo)));
+    `);
+
+    console.log('Tablas "joyas" y "usuarios" verificadas/listas en PostgreSQL');
   } catch (err) {
     console.error('Error al inicializar la base de datos:', err.message);
   }
@@ -47,6 +82,125 @@ app.get('/api/health/db', async (req, res) => {
     res.json({ connected: true, data: result.rows[0] });
   } catch (err) {
     res.status(500).json({ connected: false, error: err.message });
+  }
+});
+
+// Registro de cliente con correo único en PostgreSQL
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const cleanName = String(req.body.name || req.body.nombre || 'Cliente').trim() || 'Cliente';
+    const cleanEmail = normalizeEmail(req.body.email || req.body.correo);
+    const password = String(req.body.password || req.body.contrasena || '');
+
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return res.status(400).json({ message: 'Debes indicar un correo electrónico válido.' });
+    }
+    if (!password || password.length < 4) {
+      return res.status(400).json({ message: 'Debes indicar una contraseña válida.' });
+    }
+
+    const existing = await pool.query(
+      'SELECT id FROM usuarios WHERE LOWER(TRIM(correo)) = $1 LIMIT 1',
+      [cleanEmail]
+    );
+    if (existing.rows.length > 0) {
+      return res.status(409).json({ message: 'Ese correo ya está registrado.' });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO usuarios (nombre, correo, contrasena, rol, carrito)
+       VALUES ($1, $2, $3, 'user', '[]'::jsonb)
+       RETURNING id, nombre, correo, rol, carrito, creado_en`,
+      [cleanName, cleanEmail, password]
+    );
+
+    return res.status(201).json({
+      message: 'Cuenta creada satisfactoriamente',
+      user: formatUserRow(result.rows[0]),
+    });
+  } catch (err) {
+    if (err && err.code === '23505') {
+      return res.status(409).json({ message: 'Ese correo ya está registrado.' });
+    }
+    console.error('Error en /api/auth/register:', err);
+    return res.status(500).json({ message: 'Error al registrar el usuario en la base de datos.' });
+  }
+});
+
+// Inicio de sesión de cliente desde PostgreSQL
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const cleanEmail = normalizeEmail(req.body.email || req.body.correo);
+    const password = String(req.body.password || req.body.contrasena || '');
+
+    if (!cleanEmail || !password) {
+      return res.status(400).json({ message: 'Ingresa tu correo y contraseña.' });
+    }
+
+    const result = await pool.query(
+      'SELECT id, nombre, correo, contrasena, rol, carrito, creado_en FROM usuarios WHERE LOWER(TRIM(correo)) = $1 LIMIT 1',
+      [cleanEmail]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({ message: 'Correo o contraseña incorrectos.' });
+    }
+
+    const row = result.rows[0];
+    if (row.contrasena !== password) {
+      return res.status(401).json({ message: 'Correo o contraseña incorrectos.' });
+    }
+
+    return res.json({
+      message: 'Sesión iniciada',
+      user: formatUserRow(row),
+    });
+  } catch (err) {
+    console.error('Error en /api/auth/login:', err);
+    return res.status(500).json({ message: 'Error al iniciar sesión.' });
+  }
+});
+
+// Listar usuarios/clientes registrados para el panel de administración
+app.get('/api/users', async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, nombre, correo, rol, carrito, creado_en FROM usuarios ORDER BY id DESC'
+    );
+    const users = result.rows.map(formatUserRow);
+    return res.json({ users });
+  } catch (err) {
+    console.error('Error en GET /api/users:', err);
+    return res.status(500).json({ message: 'Error al consultar los usuarios.' });
+  }
+});
+
+// Guardar/sincronizar el carrito persistente de un usuario en PostgreSQL
+app.put('/api/users/:email/cart', async (req, res) => {
+  try {
+    const cleanEmail = normalizeEmail(req.params.email || req.body.email);
+    const cartItems = Array.isArray(req.body.cart) ? req.body.cart : [];
+
+    if (!cleanEmail) {
+      return res.status(400).json({ message: 'Correo inválido.' });
+    }
+
+    const result = await pool.query(
+      `UPDATE usuarios
+       SET carrito = $1::jsonb
+       WHERE LOWER(TRIM(correo)) = $2
+       RETURNING id, nombre, correo, rol, carrito, creado_en`,
+      [JSON.stringify(cartItems), cleanEmail]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: 'Usuario no encontrado.' });
+    }
+
+    return res.json({ user: formatUserRow(result.rows[0]) });
+  } catch (err) {
+    console.error('Error en PUT /api/users/:email/cart:', err);
+    return res.status(500).json({ message: 'Error al guardar el carrito.' });
   }
 });
 
@@ -84,9 +238,17 @@ app.post('/api/joyas', async (req, res) => {
   }
 });
 
-// Asegura que la raíz cargue index.html si existe
+// Asegura que la raíz cargue index.html o indice.html si existe
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'index.html'));
+  const indexHtml = path.join(__dirname, '..', 'index.html');
+  const indiceHtml = path.join(__dirname, '..', 'indice.html');
+  if (fs.existsSync(indexHtml)) {
+    return res.sendFile(indexHtml);
+  }
+  if (fs.existsSync(indiceHtml)) {
+    return res.sendFile(indiceHtml);
+  }
+  return res.status(404).send('No se encontró index.html ni indice.html en la raíz del proyecto.');
 });
 
 app.listen(port, async () => {
