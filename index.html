@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SC Joyas — Accesorios</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body id="top">
+
+    <!-- Barra Superior (Tasa BCV) -->
+    <div class="top-banner">
+        <span class="bcv-badge" id="bcvBadge">BCV: 919,82 Bs.</span>
+    </div>
+
+    <!-- Header Principal -->
+    <header class="navbar">
+        <button class="menu-btn" id="openMenuBtn" type="button">
+            <i class='bx bx-menu'></i>
+            <span>MENÚ</span>
+        </button>
+
+        <div class="logo" id="brandLogo">
+            <img src="logo-sc-joyas.jpg" alt="SC Joyas — Tu esencia, puesta.">
+        </div>
+
+        <div class="header-right-actions">
+            <button type="button" class="admin-return-btn" id="returnClientBtn" hidden>
+                <i class='bx bx-user'></i>
+                <span>Mi Panel</span>
+            </button>
+            <button type="button" class="cart-icon" id="cartBtn" title="Ver carrito">
+                <i class='bx bx-cart'></i>
+                <span class="cart-badge" id="cartCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Menú Lateral Desplegable -->
+    <div class="overlay" id="overlay"></div>
+    <aside class="side-drawer" id="sideDrawer">
+        <div class="drawer-search">
+            <input type="text" id="drawerSearchInput" placeholder="Buscar categoría o accesorio">
+            <i class='bx bx-search'></i>
+        </div>
+
+        <div class="drawer-tabs">
+            <button type="button" class="tab-btn active" data-tab="menu-content">MENÚ</button>
+            <button type="button" class="tab-btn" data-tab="cat-content">CATEGORÍAS</button>
+        </div>
+
+        <ul class="drawer-list active" id="menu-content">
+            <li><a href="#top" id="navInicioLink">INICIO</a></li>
+            <li><a href="#catalogo" id="navTiendaLink">TIENDA</a></li>
+            <li class="has-sub">
+                <a href="#contacto-drawer" id="navInfoLink">INFORMACIÓN</a>
+                <i class='bx bx-chevron-right'></i>
+            </li>
+            <li class="drawer-contact-item">
+                <button type="button" class="drawer-contact-toggle" id="navContactoBtn" aria-expanded="false">
+                    <span class="drawer-contact-label">
+                        <i class='bx bxs-contact'></i>
+                        <span>CONTACTO</span>
+                    </span>
+                    <i class='bx bx-chevron-down' id="contactoChevron"></i>
+                </button>
+                <div class="drawer-contact-box" id="drawerContactoBox" hidden>
+                    <a href="mailto:SCJoyas2026@gmail.com" class="drawer-contact-link">
+                        <i class='bx bx-envelope'></i>
+                        <span>SCJoyas2026@gmail.com</span>
+                    </a>
+                    <a href="https://wa.me/584224152080?text=Hola%20SC%20Joyas%2C%20quiero%20escribirles." target="_blank" rel="noopener noreferrer" class="drawer-contact-link" id="drawerWhatsappLink">
+                        <i class='bx bxl-whatsapp'></i>
+                        <span>WhatsApp: 0422 415 2080</span>
+                    </a>
+                </div>
+            </li>
+            <li><a href="#" id="drawerAuthLink"><i class='bx bx-user'></i> INICIAR SESIÓN / REGISTRARSE</a></li>
+        </ul>
+
+        <ul class="drawer-list" id="cat-content">
+            <li><a href="#catalogo" class="cat-filter-link" data-category="ARETES Y TOPOS">ARETES Y TOPOS</a></li>
+            <li><a href="#catalogo" class="cat-filter-link" data-category="COLLARES Y CADENAS">COLLARES Y CADENAS</a></li>
+            <li><a href="#catalogo" class="cat-filter-link" data-category="PULSERAS">PULSERAS</a></li>
+            <li><a href="#catalogo" class="cat-filter-link" data-category="ANILLOS">ANILLOS</a></li>
+            <li><a href="#catalogo" class="cat-filter-link" data-category="SETS DE REGALO">SETS DE REGALO</a></li>
+            <li><a href="#catalogo" class="cat-filter-link" data-category="">VER TODO</a></li>
+        </ul>
+    </aside>
+
+    <!-- VISTA PRINCIPAL DE LA TIENDA -->
+    <main class="container" id="storeView">
+        <div class="breadcrumb-bar" id="catalogo">
+            <p class="breadcrumb">Inicio / <span id="activeCategoryLabel">JOYERÍA</span></p>
+            <button type="button" class="reset-cat-btn" id="resetCategoryFilterBtn" hidden>Ver todo</button>
+        </div>
+
+        <!-- Mosaico Tipo Perfil en la Tienda -->
+        <section class="store-mosaic-section" id="storeMosaicSection" hidden>
+            <div class="profile-mosaic" id="storeMosaicGrid"></div>
+        </section>
+
+        <!-- Carrusel / Vitrina Deslizable de Destacados -->
+        <section class="showcase-section" id="showcaseSection" hidden>
+            <div class="showcase-header">
+                <div>
+                    <span class="showcase-kicker">SELECCIÓN SC JOYAS</span>
+                    <h2 class="section-subtitle showcase-title">Vitrina destacada</h2>
+                </div>
+                <div class="showcase-controls">
+                    <button type="button" class="showcase-arrow-btn" id="showcasePrevBtn" aria-label="Desplazar vitrina a la izquierda">
+                        <i class='bx bx-chevron-left'></i>
+                    </button>
+                    <button type="button" class="showcase-arrow-btn" id="showcaseNextBtn" aria-label="Desplazar vitrina a la derecha">
+                        <i class='bx bx-chevron-right'></i>
+                    </button>
+                </div>
+            </div>
+            <div class="showcase-track" id="showcaseTrack"></div>
+        </section>
+
+        <!-- Sección de Accesorios Publicados (Filtrable por categoría) -->
+        <section class="extra-products-section" id="extraProductsSection" hidden>
+            <h2 class="section-subtitle" id="catalogHeading">Accesorios disponibles</h2>
+            <div class="extra-products-grid" id="extraProductsGrid"></div>
+        </section>
+
+        <!-- Carrito Activo en la Tienda -->
+        <section class="store-cart-section" id="storeCartSection">
+            <div class="store-cart-header">
+                <h3><i class='bx bx-cart'></i> Carrito de compras</h3>
+                <span class="cart-chip" id="storeCartUnitsBadge">0 art.</span>
+            </div>
+            <div id="storeCartItems"></div>
+            <div class="store-cart-footer" id="storeCartFooter" hidden>
+                <div class="store-cart-total">
+                    <span>Total a pagar:</span>
+                    <strong id="storeCartTotalText">$0.00 (0,00 Bs.)</strong>
+                </div>
+                <div class="cart-footer-actions">
+                    <button type="button" class="btn-outline" id="clearCartBtn">Vaciar carrito</button>
+                    <a href="#" class="whatsapp-order-btn" id="whatsappOrderBtn" target="_blank" rel="noopener noreferrer">
+                        <i class='bx bxl-whatsapp'></i> Pedir por WhatsApp
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cierre de Marca -->
+        <footer class="brand-footer" id="brandFooter">
+            <div class="brand-footer-top">
+                <div class="brand-footer-identity">
+                    <span class="brand-footer-name">SC Joyas</span>
+                    <p class="brand-footer-tagline">Tu esencia, puesta. Piezas seleccionadas con brillo, presencia y detalle.</p>
+                </div>
+                <div class="brand-footer-cats">
+                    <button type="button" class="footer-cat-chip footer-cat-btn" data-category="">Ver todo</button>
+                    <button type="button" class="footer-cat-chip footer-cat-btn" data-category="COLLARES Y CADENAS">Collares</button>
+                    <button type="button" class="footer-cat-chip footer-cat-btn" data-category="ARETES Y TOPOS">Aretes</button>
+                    <button type="button" class="footer-cat-chip footer-cat-btn" data-category="PULSERAS">Pulseras</button>
+                    <button type="button" class="footer-cat-chip footer-cat-btn" data-category="ANILLOS">Anillos</button>
+                </div>
+            </div>
+            <div class="brand-footer-bottom">
+                <span><i class='bx bx-envelope'></i> SCJoyas2026@gmail.com</span>
+                <span><i class='bx bxl-whatsapp'></i> 0422 415 2080</span>
+                <span>Precios referenciales según tasa BCV</span>
+            </div>
+        </footer>
+    </main>
+
+    <!-- DASHBOARD DE CLIENTE -->
+    <section class="admin-dashboard" id="clientDashboard" hidden>
+        <div class="admin-dash-top">
+            <div>
+                <span class="admin-pill">MI CUENTA · SC JOYAS</span>
+                <h2 id="clientDashboardName">Panel de Cliente</h2>
+                <p class="admin-sub" id="clientDashboardEmail"></p>
+            </div>
+            <div class="admin-dash-actions">
+                <button type="button" class="btn-outline" id="clientBackToStoreBtn">
+                    <i class='bx bx-store'></i> Ver tienda
+                </button>
+                <button type="button" class="btn-danger-sm" id="clientLogoutBtn">Salir</button>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h3><i class='bx bx-category'></i> Menú y Categorías Completas</h3>
+            <div class="cart-footer-actions" id="clientCategoryBar" style="flex-wrap:wrap;gap:8px;margin-top:8px;">
+                <button type="button" class="btn-outline client-cat-btn" data-category="">VER TODO</button>
+                <button type="button" class="btn-outline client-cat-btn" data-category="ARETES Y TOPOS">ARETES Y TOPOS</button>
+                <button type="button" class="btn-outline client-cat-btn" data-category="COLLARES Y CADENAS">COLLARES Y CADENAS</button>
+                <button type="button" class="btn-outline client-cat-btn" data-category="PULSERAS">PULSERAS</button>
+                <button type="button" class="btn-outline client-cat-btn" data-category="ANILLOS">ANILLOS</button>
+                <button type="button" class="btn-outline client-cat-btn" data-category="SETS DE REGALO">SETS DE REGALO</button>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="mosaic-top-bar">
+                <h3 id="clientCatalogTitle"><i class='bx bx-diamond'></i> Catálogo de Accesorios</h3>
+                <span class="cart-chip" id="clientCatalogCountBadge">0 art.</span>
+            </div>
+            <div class="extra-products-grid" id="clientCatalogGrid" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="admin-card" id="clientCartPanel">
+            <div class="mosaic-top-bar">
+                <h3><i class='bx bx-cart'></i> Mi Carrito</h3>
+                <span class="cart-chip" id="clientCartUnitsBadge">0 art.</span>
+            </div>
+            <div id="clientCartItems" style="margin-top:10px;"></div>
+            <div class="store-cart-footer" id="clientCartFooter" hidden style="margin-top:14px;">
+                <div class="store-cart-total">
+                    <span>Total a pagar:</span>
+                    <strong id="clientCartTotalText">$0.00 (0,00 Bs.)</strong>
+                </div>
+                <div class="cart-footer-actions">
+                    <button type="button" class="btn-outline" id="clientClearCartBtn">Vaciar carrito</button>
+                    <a href="#" class="whatsapp-order-btn" id="clientWhatsappOrderBtn" target="_blank" rel="noopener noreferrer">
+                        <i class='bx bxl-whatsapp'></i> Pedir por WhatsApp
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Atención al Cliente Flotante (Carita con micrófono + Tipo de requerimiento) -->
+    <div class="support-widget-wrap" id="supportWidgetWrap">
+        <div class="support-panel" id="supportPanel" hidden>
+            <div class="support-panel-header">
+                <strong>Atención al Cliente</strong>
+                <button type="button" class="support-close-btn" id="closeSupportPanelBtn" aria-label="Cerrar atención al cliente">
+                    <i class='bx bx-x'></i>
+                </button>
+            </div>
+            <label for="supportRequestType" class="support-label">Tipo de requerimiento</label>
+            <select id="supportRequestType" class="support-select">
+                <option value="Consulta de pedido">Consulta de pedido</option>
+                <option value="Disponibilidad y precios">Disponibilidad y precios</option>
+                <option value="Cambios o devoluciones">Cambios o devoluciones</option>
+                <option value="Reclamo o soporte">Reclamo o soporte</option>
+                <option value="Otro requerimiento">Otro requerimiento</option>
+            </select>
+            <a href="#" class="support-send-btn" id="supportWhatsappSendBtn" target="_blank" rel="noopener noreferrer">
+                <i class='bx bxl-whatsapp'></i>
+                <span>Ir a Atención al Cliente</span>
+            </a>
+        </div>
+
+        <button type="button" class="support-float-btn" id="supportFloatBtn" aria-expanded="false" aria-label="Atención al cliente">
+            <span class="support-face-mic" aria-hidden="true">
+                <i class='bx bx-smile'></i>
+                <i class='bx bx-microphone support-mic-badge'></i>
+            </span>
+            <span>Atención al cliente</span>
+        </button>
+    </div>
+
+    <!-- PANEL ADMINISTRATIVO (Solo activo al iniciar sesión como administrador) -->
+    <section class="admin-dashboard" id="adminDashboard" hidden>
+        <div class="admin-dash-top">
+            <div>
+                <span class="admin-pill">ADMINISTRACIÓN SC JOYAS</span>
+                <h2>Panel de Control</h2>
+                <p class="admin-sub" id="adminSessionEmail">SCJoyas2026@gmail.com</p>
+            </div>
+            <div class="admin-dash-actions">
+                <button type="button" class="btn-outline" id="backToStoreBtn">
+                    <i class='bx bx-store'></i> Ver tienda
+                </button>
+                <button type="button" class="btn-danger-sm" id="dashLogoutBtn">Salir</button>
+            </div>
+        </div>
+
+        <div class="admin-stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Personas registradas</span>
+                <strong class="stat-value" id="totalUsersCount">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Carritos con artículos</span>
+                <strong class="stat-value" id="activeCartsCount">0</strong>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h3><i class='bx bx-group'></i> Personas registradas y carrito de cada una</h3>
+            <div class="users-list" id="adminUsersList"></div>
+        </div>
+
+        <div class="admin-card">
+            <h3><i class='bx bx-dollar-circle'></i> Tasa del día (BCV) y WhatsApp</h3>
+            <div class="admin-inline-row" style="margin-bottom:10px;">
+                <input type="number" step="0.01" min="1" id="adminRateInput" placeholder="919.82">
+                <button type="button" class="admin-btn-secondary" id="saveRateBtn">Guardar tasa</button>
+            </div>
+            <div class="admin-inline-row">
+                <input type="text" id="adminWhatsappInput" placeholder="584224152080">
+                <button type="button" class="btn-outline" id="saveWhatsappBtn">Guardar WhatsApp</button>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="mosaic-top-bar">
+                <div>
+                    <h3><i class='bx bx-layout'></i> Recuadros tipo perfil en inicio</h3>
+                    <p class="collage-sub">Coloca foto en cada ventana; al quitar la foto se limpia todo el recuadro</p>
+                </div>
+                <button type="button" class="btn-outline" id="resetMosaicBtn">
+                    <i class='bx bx-reset'></i> Limpiar recuadros
+                </button>
+            </div>
+
+            <div class="profile-mosaic admin-mosaic" id="adminMosaicGrid"></div>
+        </div>
+
+        <div class="admin-card">
+            <h3><i class='bx bx-plus-circle'></i> Agregar nuevo accesorio</h3>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="newProdCategory">1. Selecciona la categoría</label>
+                    <select id="newProdCategory" class="admin-select" required>
+                        <option value="">-- Elige una categoría --</option>
+                        <option value="ARETES Y TOPOS">ARETES Y TOPOS</option>
+                        <option value="COLLARES Y CADENAS">COLLARES Y CADENAS</option>
+                        <option value="PULSERAS">PULSERAS</option>
+                        <option value="ANILLOS">ANILLOS</option>
+                        <option value="SETS DE REGALO">SETS DE REGALO</option>
+                    </select>
+                </div>
+
+                <div id="productUploadFields" class="product-upload-fields disabled-step">
+                    <div class="form-group">
+                        <label for="newProdTitle">2. Nombre del accesorio</label>
+                        <input type="text" id="newProdTitle" required disabled placeholder="Ej. Collar Corazón Acero">
+                    </div>
+
+                    <div class="admin-two-cols">
+                        <div class="form-group">
+                            <label for="newProdPrice">Precio venta ($)</label>
+                            <input type="number" step="0.01" min="0.1" id="newProdPrice" required disabled placeholder="14.00">
+                        </div>
+                        <div class="form-group">
+                            <label for="newProdCost">Costo ($)</label>
+                            <input type="number" step="0.01" min="0" id="newProdCost" required disabled placeholder="6.50">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>3. Subir y guardar archivo de foto en la categoría</label>
+                        <div class="admin-inline-row">
+                            <input type="file" id="newProdFile" accept="image/*" hidden>
+                            <button type="button" class="admin-btn-secondary" id="pickFileBtn" disabled>
+                                <i class='bx bx-upload'></i> Cargar foto
+                            </button>
+                            <button type="button" class="btn-outline" id="saveImageBtn" disabled>
+                                <i class='bx bx-check'></i> Guardar foto
+                            </button>
+                            <button type="button" class="btn-outline" id="downloadImgFileBtn" disabled>
+                                <i class='bx bx-download'></i> Guardar archivo
+                            </button>
+                        </div>
+                        <small class="form-status" id="imgSaveStatus">Primero selecciona una categoría arriba.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newProdImgUrl">O URL digital de imagen</label>
+                        <div class="admin-inline-row">
+                            <input type="url" id="newProdImgUrl" disabled placeholder="https://...">
+                            <button type="button" class="btn-outline" id="applyUrlBtn" disabled>Usar URL</button>
+                        </div>
+                    </div>
+
+                    <div class="img-preview-box" id="imgPreviewBox" hidden>
+                        <img id="imgPreviewEl" src="" alt="Vista previa del accesorio">
+                        <button type="button" class="btn-danger-sm" id="clearImgBtn">Eliminar foto</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newProdDesc">Descripción</label>
+                        <input type="text" id="newProdDesc" required disabled placeholder="Acero quirúrgico inoxidable">
+                    </div>
+
+                    <button type="submit" class="add-to-cart-btn" id="publishProductBtn" disabled>PUBLICAR ACCESORIO</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h3><i class='bx bx-image-alt'></i> Accesorios cargados</h3>
+            <div class="admin-products-manage" id="adminProductsManageList"></div>
+        </div>
+    </section>
+
+    <!-- Barra de Navegación Inferior Fija (Solo en la tienda) -->
+    <nav class="bottom-nav" id="bottomNav">
+        <a href="#catalogo" class="bottom-item active" id="bottomStoreLink">
+            <i class='bx bx-store'></i>
+            <span>Tienda</span>
+        </a>
+        <a href="#storeCartSection" class="bottom-item" id="bottomCartLink">
+            <div class="bottom-cart-wrap">
+                <i class='bx bx-cart'></i>
+                <span class="cart-badge small" id="bottomCartCount">0</span>
+            </div>
+            <span>Carrito</span>
+        </a>
+        <a href="#cuenta" class="bottom-item" id="bottomAccountLink">
+            <i class='bx bx-user'></i>
+            <span>Mi cuenta</span>
+        </a>
+    </nav>
+
+    <!-- Modal Único de Iniciar Sesión / Registrarse -->
+    <div class="auth-backdrop" id="authBackdrop" aria-hidden="true">
+        <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+            <button type="button" class="auth-close" id="closeAuthBtn" aria-label="Cerrar ventana">
+                <i class='bx bx-x'></i>
+            </button>
+
+            <h2 id="authTitle">Iniciar sesión</h2>
+            <p class="auth-subtitle" id="authSubtitle">Accede a tu cuenta o crea una nueva</p>
+
+            <div class="mode-switch">
+                <button type="button" class="mode-btn active" data-mode="login">Iniciar sesión</button>
+                <button type="button" class="mode-btn" data-mode="register">Registrarse</button>
+            </div>
+
+            <div class="auth-feedback" id="authFeedback" hidden></div>
+
+            <form id="authForm" class="auth-form">
+                <div class="form-group" id="nameGroup" hidden>
+                    <label for="authName">Nombre completo</label>
+                    <input type="text" id="authName" placeholder="Ej. Valentina Gómez">
+                </div>
+
+                <div class="form-group">
+                    <label for="authEmail">Correo electrónico</label>
+                    <input type="email" id="authEmail" required placeholder="correo@ejemplo.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="authPassword">Contraseña</label>
+                    <input type="password" id="authPassword" required minlength="4" placeholder="Tu contraseña">
+                </div>
+
+                <button type="submit" class="auth-submit-btn" id="authSubmitBtn">Iniciar sesión</button>
+            </form>
+
+            <div class="auth-session-box" id="authSessionBox" hidden>
+                <p id="sessionInfoText"></p>
+                <div class="session-actions">
+                    <button type="button" class="auth-panel-btn" id="openAdminDashFromModal" hidden>Abrir panel admin</button>
+                    <button type="button" class="auth-logout-btn" id="logoutBtn">Cerrar sesión</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
