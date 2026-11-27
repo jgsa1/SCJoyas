@@ -19,6 +19,11 @@ const pool = new Pool({
   ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false,
 });
 
+let cacheTasaBcv = {
+  rate: null,
+  actualizadoEn: 0,
+};
+
 function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
@@ -32,6 +37,38 @@ function formatUserRow(row) {
     role: row.rol || 'user',
     cart: Array.isArray(row.carrito) ? row.carrito : [],
     creado_en: row.creado_en,
+  };
+}
+
+async function obtenerTasaBcvActual() {
+  const ahora = Date.now();
+  const cuatroHorasMs = 4 * 60 * 60 * 1000;
+
+  if (cacheTasaBcv.rate && ahora - cacheTasaBcv.actualizadoEn < cuatroHorasMs) {
+    return {
+      rate: cacheTasaBcv.rate,
+      source: 'cache',
+      updatedAt: new Date(cacheTasaBcv.actualizadoEn).toISOString(),
+    };
+  }
+
+  const urlApi = process.env.BCV_API_URL || 'https://ve.dolarapi.com/v1/dolares/oficial';
+  const respuesta = await fetch(urlApi);
+  if (!respuesta.ok) {
+    throw new Error(`Error consultando API BCV: ${respuesta.status}`);
+  }
+
+  const datos = await respuesta.json();
+  const tasa = Number(datos.promedio ?? datos.rate ?? datos.valor);
+  if (!Number.isFinite(tasa) || tasa <= 0) {
+    throw new Error('La respuesta de la API BCV no contiene una tasa válida');
+  }
+
+  cacheTasaBcv = { rate: tasa, actualizadoEn: ahora };
+  return {
+    rate: tasa,
+    source: 'api',
+    updatedAt: new Date(ahora).toISOString(),
   };
 }
 
@@ -82,6 +119,27 @@ app.get('/api/health/db', async (req, res) => {
     res.json({ connected: true, data: result.rows[0] });
   } catch (err) {
     res.status(500).json({ connected: false, error: err.message });
+  }
+});
+
+// Obtener tasa BCV actualizada del día con caché
+app.get('/api/tasa-bcv', async (req, res) => {
+  try {
+    const info = await obtenerTasaBcvActual();
+    res.json(info);
+  } catch (err) {
+    if (cacheTasaBcv.rate) {
+      return res.json({
+        rate: cacheTasaBcv.rate,
+        source: 'fallback-cache',
+        updatedAt: new Date(cacheTasaBcv.actualizadoEn).toISOString(),
+        warning: err.message,
+      });
+    }
+    res.status(502).json({
+      error: 'No se pudo obtener la tasa BCV del día',
+      detalle: err.message,
+    });
   }
 });
 
