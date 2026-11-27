@@ -1,5 +1,5 @@
 :root {
-    --bg-main: #f7f2e8;
+    --bg-main: #f5eee0;
     --bg-card: #ffffff;
     --bg-soft: #f5efe6;
     --text-main: #1f1b16;
@@ -11,9 +11,9 @@
     --danger: #c63b3b;
     --success: #247a4c;
     --whatsapp: #25d366;
-    --shadow-card: 0 8px 24px rgba(45, 34, 15, 0.06);
-    /* Motivo sutil de joyería en SVG desvanecido */
-    --bg-jewel-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23b88b3a' stroke-opacity='0.11' stroke-width='1.1'%3E%3Cpolygon points='55,24 72,42 55,60 38,42'/%3E%3Ccircle cx='55' cy='42' r='11' stroke-dasharray='2 3'/%3E%3Ccircle cx='165' cy='62' r='20'/%3E%3Ccircle cx='165' cy='62' r='13'/%3E%3Cpath d='M42 155 Q85 192 128 155'/%3E%3Ccircle cx='85' cy='175' r='4.5'/%3E%3Cpolygon points='165,145 178,162 165,179 152,162'/%3E%3C/g%3E%3C/svg%3E");
+    --shadow-card: 0 8px 24px rgba(45, 34, 15, 0.08);
+    /* Motivo de joyería dorada desvanecido */
+    --bg-jewel-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23b88b3a' stroke-opacity='0.22' stroke-width='1.35'%3E%3Cpolygon points='60,26 80,48 60,70 40,48'/%3E%3Ccircle cx='60' cy='48' r='14' stroke-dasharray='3 3'/%3E%3Ccircle cx='180' cy='68' r='22'/%3E%3Ccircle cx='180' cy='68' r='14'/%3E%3Cpath d='M38 166 Q92 212 146 166'/%3E%3Ccircle cx='92' cy='190' r='5'/%3E%3Cpolygon points='182,152 198,172 182,192 166,172'/%3E%3Ccircle cx='125' cy='118' r='3' fill='%23b88b3a' fill-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 * {
@@ -29,12 +29,11 @@ html {
 body {
     font-family: 'Poppins', sans-serif;
     background-color: var(--bg-main);
-    /* Velo suave que desvanece el motivo hacia los bordes y mantiene alto contraste */
     background-image:
-        radial-gradient(circle at 50% 18%, rgba(251, 249, 245, 0.72) 0%, rgba(247, 242, 232, 0.92) 72%),
+        radial-gradient(ellipse at 50% 35%, rgba(248, 242, 230, 0.42) 0%, rgba(245, 238, 224, 0.86) 85%),
         var(--bg-jewel-pattern);
     background-attachment: fixed;
-    background-size: cover, 220px 220px;
+    background-size: cover, 240px 240px;
     color: var(--text-main);
     padding-bottom: 84px;
     line-height: 1.5;
