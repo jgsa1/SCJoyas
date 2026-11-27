@@ -1752,7 +1752,8 @@ body.admin-mode .support-widget-wrap {
     font-size: 12px;
     cursor: pointer;
 }
-/* Filtro de presupuesto máximo rediseñado (integrado sin alterar estructura base) */
+
+/* Filtro de presupuesto máximo rediseñado (sin alterar estructura base) */
 .budget-filter-card {
     margin-bottom: 20px;
     padding: 15px 16px;
@@ -1874,10 +1875,12 @@ body.admin-mode .support-widget-wrap {
     color: var(--text-main);
 }
 
-/* Movimiento continuo de la vitrina destacada */
-.showcase-track {
+/* Movimiento continuo garantizado de la vitrina destacada */
+.showcase-track.showcase-marquee-track {
     overflow: hidden;
     display: block;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
     padding-bottom: 4px;
 }
 
@@ -1885,12 +1888,7 @@ body.admin-mode .support-widget-wrap {
     display: flex;
     gap: 14px;
     width: max-content;
-    animation: scShowcaseMarquee 32s linear infinite;
-}
-
-.showcase-track:hover .showcase-marquee-inner,
-.showcase-track.is-paused .showcase-marquee-inner {
-    animation-play-state: paused;
+    will-change: transform;
 }
 
 .showcase-art-svg {
@@ -1899,11 +1897,9 @@ body.admin-mode .support-widget-wrap {
     display: block;
 }
 
-@keyframes scShowcaseMarquee {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        transform: translateX(-50%);
-    }
+.brand-logo-svg {
+    height: 44px;
+    width: auto;
+    max-width: 190px;
+    display: block;
 }

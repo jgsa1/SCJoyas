@@ -49,7 +49,14 @@
         </button>
 
         <div class="logo" id="brandLogo">
-            <img src="logo-sc-joyas.jpg" alt="SC Joyas — Tu esencia, puesta.">
+            <svg class="brand-logo-svg" viewBox="0 0 240 62" role="img" aria-label="SC Joyas — Tu esencia, puesta.">
+                <rect x="2" y="2" width="236" height="58" rx="14" fill="#fffdf8" stroke="#d4a652" stroke-width="1.5"/>
+                <circle cx="34" cy="31" r="17" fill="#f5ead4" stroke="#b88b3a" stroke-width="1.8"/>
+                <polygon points="34,19 44,31 34,43 24,31" fill="#e5ba67" stroke="#966d24" stroke-width="1.5"/>
+                <circle cx="34" cy="31" r="4" fill="#fffdf8"/>
+                <text x="60" y="29" font-family="Poppins, sans-serif" font-size="16" font-weight="600" fill="#1f1b16" letter-spacing="0.6">SC JOYAS</text>
+                <text x="60" y="45" font-family="Poppins, sans-serif" font-size="9.5" font-weight="500" fill="#966d24" letter-spacing="0.4">TU ESENCIA, PUESTA</text>
+            </svg>
         </div>
 
         <div class="header-right-actions">
@@ -172,7 +179,7 @@
             </div>
         </section>
 
-        <!-- Mosaico Tipo Perfil en la Tienda (estructura base preservada) -->
+        <!-- Mosaico Tipo Perfil en la Tienda -->
         <section class="store-mosaic-section" id="storeMosaicSection" hidden>
             <div class="profile-mosaic" id="storeMosaicGrid"></div>
         </section>
@@ -193,7 +200,7 @@
                     </button>
                 </div>
             </div>
-            <div class="showcase-track" id="showcaseTrack">
+            <div class="showcase-track showcase-marquee-track" id="showcaseTrack">
                 <div class="showcase-marquee-inner" id="showcaseMarqueeInner"></div>
             </div>
         </section>
@@ -327,48 +334,6 @@
             </div>
         </div>
     </section>
-
-    <!-- Atención al Cliente Flotante (Carita con micrófono + Preguntas y requerimiento) -->
-    <div class="support-widget-wrap" id="supportWidgetWrap">
-        <div class="support-panel" id="supportPanel" hidden>
-            <div class="support-panel-header">
-                <strong>Atención al Cliente</strong>
-                <button type="button" class="support-close-btn" id="closeSupportPanelBtn" aria-label="Cerrar atención al cliente">
-                    <i class='bx bx-x'></i>
-                </button>
-            </div>
-
-            <div class="support-faq-list" aria-label="Preguntas frecuentes">
-                <button type="button" class="support-faq-btn" data-question="¿Hacen envíos a toda Venezuela?">¿Hacen envíos a toda Venezuela?</button>
-                <button type="button" class="support-faq-btn" data-question="¿Tienen precio al mayor y al detal?">¿Tienen precio al mayor y al detal?</button>
-                <button type="button" class="support-faq-btn" data-question="¿Cómo se calcula el precio en bolívares según la tasa del día?">¿Cómo calculan el precio en Bs.?</button>
-                <button type="button" class="support-faq-btn" data-question="¿Qué métodos de pago aceptan?">¿Qué métodos de pago aceptan?</button>
-            </div>
-
-            <label for="supportRequestType" class="support-label">Tipo de requerimiento</label>
-            <select id="supportRequestType" class="support-select">
-                <option value="Consulta de pedido">Consulta de pedido</option>
-                <option value="Disponibilidad y precios">Disponibilidad y precios</option>
-                <option value="Precio al mayor">Precio al mayor</option>
-                <option value="Envíos a toda Venezuela">Envíos a toda Venezuela</option>
-                <option value="Cambios o devoluciones">Cambios o devoluciones</option>
-                <option value="Reclamo o soporte">Reclamo o soporte</option>
-                <option value="Otro requerimiento">Otro requerimiento</option>
-            </select>
-            <a href="#" class="support-send-btn" id="supportWhatsappSendBtn" target="_blank" rel="noopener noreferrer">
-                <i class='bx bxl-whatsapp'></i>
-                <span>Ir a Atención al Cliente</span>
-            </a>
-        </div>
-
-        <button type="button" class="support-float-btn" id="supportFloatBtn" aria-expanded="false" aria-label="Atención al cliente">
-            <span class="support-face-mic" aria-hidden="true">
-                <i class='bx bx-smile'></i>
-                <i class='bx bx-microphone support-mic-badge'></i>
-            </span>
-            <span>Atención al cliente</span>
-        </button>
-    </div>
 
     <!-- PANEL ADMINISTRATIVO (Solo activo al iniciar sesión como administrador) -->
     <section class="admin-dashboard" id="adminDashboard" hidden>
@@ -505,6 +470,48 @@
             <div class="admin-products-manage" id="adminProductsManageList"></div>
         </div>
     </section>
+
+    <!-- Atención al Cliente Flotante (Carita con micrófono + Preguntas y requerimiento) -->
+    <div class="support-widget-wrap" id="supportWidgetWrap">
+        <div class="support-panel" id="supportPanel" hidden>
+            <div class="support-panel-header">
+                <strong>Atención al Cliente</strong>
+                <button type="button" class="support-close-btn" id="closeSupportPanelBtn" aria-label="Cerrar atención al cliente">
+                    <i class='bx bx-x'></i>
+                </button>
+            </div>
+
+            <div class="support-faq-list" aria-label="Preguntas frecuentes">
+                <button type="button" class="support-faq-btn" data-question="¿Hacen envíos a toda Venezuela?">¿Hacen envíos a toda Venezuela?</button>
+                <button type="button" class="support-faq-btn" data-question="¿Tienen precio al mayor y al detal?">¿Tienen precio al mayor y al detal?</button>
+                <button type="button" class="support-faq-btn" data-question="¿Cómo se calcula el precio en bolívares según la tasa del día?">¿Cómo calculan el precio en Bs.?</button>
+                <button type="button" class="support-faq-btn" data-question="¿Qué métodos de pago aceptan?">¿Qué métodos de pago aceptan?</button>
+            </div>
+
+            <label for="supportRequestType" class="support-label">Tipo de requerimiento</label>
+            <select id="supportRequestType" class="support-select">
+                <option value="Consulta de pedido">Consulta de pedido</option>
+                <option value="Disponibilidad y precios">Disponibilidad y precios</option>
+                <option value="Precio al mayor">Precio al mayor</option>
+                <option value="Envíos a toda Venezuela">Envíos a toda Venezuela</option>
+                <option value="Cambios o devoluciones">Cambios o devoluciones</option>
+                <option value="Reclamo o soporte">Reclamo o soporte</option>
+                <option value="Otro requerimiento">Otro requerimiento</option>
+            </select>
+            <a href="#" class="support-send-btn" id="supportWhatsappSendBtn" target="_blank" rel="noopener noreferrer">
+                <i class='bx bxl-whatsapp'></i>
+                <span>Ir a Atención al Cliente</span>
+            </a>
+        </div>
+
+        <button type="button" class="support-float-btn" id="supportFloatBtn" aria-expanded="false" aria-label="Atención al cliente">
+            <span class="support-face-mic" aria-hidden="true">
+                <i class='bx bx-smile'></i>
+                <i class='bx bx-microphone support-mic-badge'></i>
+            </span>
+            <span>Atención al cliente</span>
+        </button>
+    </div>
 
     <!-- Barra de Navegación Inferior Fija (5 accesos en la tienda) -->
     <nav class="bottom-nav" id="bottomNav">
