@@ -97,6 +97,13 @@
             <button type="button" class="reset-cat-btn" id="resetCategoryFilterBtn" hidden>Ver todo</button>
         </div>
 
+        <!-- Filtro por presupuesto máximo en USD -->
+        <section class="budget-filter-bar" id="storeBudgetFilterBar">
+            <label for="budgetMaxInput">Presupuesto máx. ($):</label>
+            <input type="number" step="0.01" min="0" id="budgetMaxInput" placeholder="Ej. 3 o 5">
+            <button type="button" class="btn-outline" id="clearBudgetBtn">Limpiar</button>
+        </section>
+
         <!-- Mosaico Tipo Perfil en la Tienda -->
         <section class="store-mosaic-section" id="storeMosaicSection" hidden>
             <div class="profile-mosaic" id="storeMosaicGrid"></div>
@@ -203,6 +210,10 @@
             <div class="mosaic-top-bar">
                 <h3 id="clientCatalogTitle"><i class='bx bx-diamond'></i> Catálogo de Accesorios</h3>
                 <span class="cart-chip" id="clientCatalogCountBadge">0 art.</span>
+            </div>
+            <div class="admin-inline-row" style="margin-top:10px;">
+                <input type="number" step="0.01" min="0" id="clientBudgetMaxInput" placeholder="Presupuesto máx. $ (Ej. 3 o 5)">
+                <button type="button" class="btn-outline" id="clientClearBudgetBtn">Limpiar</button>
             </div>
             <div class="extra-products-grid" id="clientCatalogGrid" style="margin-top:12px;"></div>
         </div>
@@ -463,4 +474,4 @@
 
     <script src="script.js"></script>
 </body>
-</html>
+</html>[cite: 3]

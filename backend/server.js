@@ -19,6 +19,8 @@ const pool = new Pool({
   ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false,
 });
 
+const INTERVALO_TASA_DIARIA_MS = 24 * 60 * 60 * 1000;
+
 let cacheTasaBcv = {
   rate: null,
   actualizadoEn: 0,
@@ -40,14 +42,17 @@ function formatUserRow(row) {
   };
 }
 
-async function obtenerTasaBcvActual() {
+async function obtenerTasaBcvDiaria(forzar = false) {
   const ahora = Date.now();
-  const cuatroHorasMs = 4 * 60 * 60 * 1000;
 
-  if (cacheTasaBcv.rate && ahora - cacheTasaBcv.actualizadoEn < cuatroHorasMs) {
+  if (
+    !forzar &&
+    cacheTasaBcv.rate &&
+    ahora - cacheTasaBcv.actualizadoEn < INTERVALO_TASA_DIARIA_MS
+  ) {
     return {
       rate: cacheTasaBcv.rate,
-      source: 'cache',
+      source: 'cache-24h',
       updatedAt: new Date(cacheTasaBcv.actualizadoEn).toISOString(),
     };
   }
@@ -55,19 +60,19 @@ async function obtenerTasaBcvActual() {
   const urlApi = process.env.BCV_API_URL || 'https://ve.dolarapi.com/v1/dolares/oficial';
   const respuesta = await fetch(urlApi);
   if (!respuesta.ok) {
-    throw new Error(`Error consultando API BCV: ${respuesta.status}`);
+    throw new Error(`Fallo al consultar tasa externa: ${respuesta.status}`);
   }
 
   const datos = await respuesta.json();
   const tasa = Number(datos.promedio ?? datos.rate ?? datos.valor);
   if (!Number.isFinite(tasa) || tasa <= 0) {
-    throw new Error('La respuesta de la API BCV no contiene una tasa válida');
+    throw new Error('La respuesta de la API externa devolvió una tasa no válida');
   }
 
   cacheTasaBcv = { rate: tasa, actualizadoEn: ahora };
   return {
     rate: tasa,
-    source: 'api',
+    source: 'api-diaria',
     updatedAt: new Date(ahora).toISOString(),
   };
 }
@@ -122,22 +127,23 @@ app.get('/api/health/db', async (req, res) => {
   }
 });
 
-// Obtener tasa BCV actualizada del día con caché
+// Obtener tasa del día actualizada con refresco diario y caché de 24h
 app.get('/api/tasa-bcv', async (req, res) => {
+  const forzar = req.query.force === '1';
   try {
-    const info = await obtenerTasaBcvActual();
+    const info = await obtenerTasaBcvDiaria(forzar);
     res.json(info);
   } catch (err) {
     if (cacheTasaBcv.rate) {
       return res.json({
         rate: cacheTasaBcv.rate,
-        source: 'fallback-cache',
+        source: 'respaldo-cache',
         updatedAt: new Date(cacheTasaBcv.actualizadoEn).toISOString(),
         warning: err.message,
       });
     }
     res.status(502).json({
-      error: 'No se pudo obtener la tasa BCV del día',
+      error: 'No se pudo obtener la tasa del día',
       detalle: err.message,
     });
   }
