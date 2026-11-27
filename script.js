@@ -6,10 +6,18 @@ const STORAGE_KEYS = {
     rate: 'sc_joyas_bcv_rate_v1',
     whatsapp: 'sc_joyas_whatsapp_v1',
     products: 'sc_joyas_products_v1',
-    mosaic: 'sc_joyas_mosaic_v1',
     users: 'sc_joyas_users_v1',
     session: 'sc_joyas_session_v1',
     guestCart: 'sc_joyas_guest_cart_v1'
+};
+
+const CATEGORY_ART_MAP = {
+    'ARETES Y TOPOS': 'aretes',
+    'COLLARES Y CADENAS': 'collar',
+    'PULSERAS': 'pulsera',
+    'ANILLOS': 'anillo',
+    'RELOJES': 'reloj',
+    'SETS DE REGALO': 'combo'
 };
 
 const SAMPLE_PRODUCTS = [
@@ -54,6 +62,16 @@ const SAMPLE_PRODUCTS = [
         artKind: 'anillo'
     },
     {
+        id: 'prod-reloj-1',
+        title: 'Reloj Clásico Correa Dorada',
+        category: 'RELOJES',
+        priceUsd: 12.00,
+        costUsd: 6.00,
+        desc: 'Esfera elegante con pulso metálico',
+        img: '',
+        artKind: 'reloj'
+    },
+    {
         id: 'prod-set-1',
         title: 'Combo Regalo Collar + Aretes',
         category: 'SETS DE REGALO',
@@ -71,11 +89,11 @@ let selectedCategoryFilter = '';
 let maxBudgetUsdFilter = null;
 let searchQueryFilter = '';
 let productsList = [];
-let mosaicBoxes = [];
 let usersList = [];
 let currentSession = null;
 let guestCart = [];
 let pendingProductImage = '';
+let batchDraftItems = [];
 let activeAuthMode = 'login';
 
 function loadStorage(key, fallback) {
@@ -113,6 +131,13 @@ function getJewelPrototypeSvg(kind = 'collar') {
             <circle cx="110" cy="84" r="30" fill="none" stroke="#c8963e" stroke-width="6"/>
             <polygon points="110,36 123,48 110,60 97,48" fill="#f6dfa8" stroke="#966d24" stroke-width="2.2"/>
         `,
+        reloj: `
+            <circle cx="110" cy="70" r="32" fill="#fffdf8" stroke="#b88b3a" stroke-width="5"/>
+            <line x1="110" y1="70" x2="110" y2="52" stroke="#1f1b16" stroke-width="3" stroke-linecap="round"/>
+            <line x1="110" y1="70" x2="125" y2="76" stroke="#966d24" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="97" y="18" width="26" height="20" rx="4" fill="#d9aa52"/>
+            <rect x="97" y="102" width="26" height="20" rx="4" fill="#d9aa52"/>
+        `,
         combo: `
             <path d="M56 44 Q95 92 134 44" fill="none" stroke="#c8963e" stroke-width="4"/>
             <circle cx="95" cy="76" r="10" fill="#e5ba67" stroke="#966d24" stroke-width="2"/>
@@ -133,7 +158,8 @@ function renderJewelVisual(prod) {
     if (prod && prod.img && String(prod.img).trim()) {
         return `<img src="${prod.img}" alt="${prod.title}">`;
     }
-    return getJewelPrototypeSvg(prod ? prod.artKind : 'collar');
+    const kind = (prod && prod.artKind) || CATEGORY_ART_MAP[prod?.category] || 'collar';
+    return getJewelPrototypeSvg(kind);
 }
 
 function formatUsd(val) {
@@ -406,7 +432,6 @@ function renderShowcase() {
     marqueeEl.innerHTML = `${setHtml}${setHtml}`;
 }
 
-/* Animación continua en JavaScript (requestAnimationFrame) para garantizar movimiento fluido en todo entorno */
 function initShowcaseContinuousMotion() {
     const track = document.getElementById('showcaseTrack');
     const inner = document.getElementById('showcaseMarqueeInner');
@@ -460,6 +485,100 @@ function initShowcaseContinuousMotion() {
     }
 
     requestAnimationFrame(step);
+}
+
+/* Carga rápida en lote por categoría */
+function updateBatchPublishLabel() {
+    const catSelect = document.getElementById('batchCategorySelect');
+    const publishBtn = document.getElementById('publishBatchBtn');
+    const badge = document.getElementById('batchDraftCountBadge');
+    const defaultsBar = document.getElementById('batchDefaultsBar');
+    const publishFooter = document.getElementById('batchPublishFooter');
+
+    const catName = catSelect ? catSelect.value : 'RELOJES';
+    if (badge) {
+        badge.textContent = `${batchDraftItems.length} ${batchDraftItems.length === 1 ? 'modelo' : 'modelos'}`;
+    }
+    if (publishBtn) {
+        publishBtn.textContent = `PUBLICAR TODOS (${batchDraftItems.length}) EN ${catName}`;
+    }
+    if (defaultsBar) {
+        defaultsBar.hidden = batchDraftItems.length === 0;
+    }
+    if (publishFooter) {
+        publishFooter.hidden = batchDraftItems.length === 0;
+    }
+}
+
+function renderBatchDrafts() {
+    const listEl = document.getElementById('batchDraftsList');
+    updateBatchPublishLabel();
+    if (!listEl) return;
+
+    if (batchDraftItems.length === 0) {
+        listEl.innerHTML = `<p class="empty-state">Selecciona una categoría y haz clic en "Elegir varias fotos" para cargar varios modelos de una vez.</p>`;
+        return;
+    }
+
+    const catKind = CATEGORY_ART_MAP[document.getElementById('batchCategorySelect')?.value || 'RELOJES'] || 'reloj';
+
+    listEl.innerHTML = batchDraftItems.map((draft, index) => {
+        const thumbHtml = draft.img
+            ? `<img src="${draft.img}" alt="${draft.title || 'Modelo'}">`
+            : getJewelPrototypeSvg(catKind);
+
+        return `
+            <div class="batch-item-row" data-draft-id="${draft.id}">
+                <div class="batch-thumb-wrap">${thumbHtml}</div>
+                <div class="batch-fields-col">
+                    <input type="text" class="batch-input" data-field="title" data-id="${draft.id}" value="${draft.title.replace(/"/g, '&quot;')}" placeholder="Modelo ${index + 1} (ej. Reloj Dorado)">
+                    <input type="text" class="batch-input" data-field="desc" data-id="${draft.id}" value="${draft.desc.replace(/"/g, '&quot;')}" placeholder="Detalle o descripción breve">
+                </div>
+                <div class="batch-price-cell">
+                    <input type="number" step="0.01" min="0.1" class="batch-input" data-field="priceUsd" data-id="${draft.id}" value="${draft.priceUsd}" placeholder="Precio $">
+                </div>
+                <div class="batch-cost-cell">
+                    <input type="number" step="0.01" min="0" class="batch-input" data-field="costUsd" data-id="${draft.id}" value="${draft.costUsd}" placeholder="Costo $">
+                </div>
+                <button type="button" class="btn-danger-sm" onclick="removeBatchDraft('${draft.id}')">Quitar</button>
+            </div>
+        `;
+    }).join('');
+
+    listEl.querySelectorAll('.batch-input').forEach((input) => {
+        input.addEventListener('input', () => {
+            const id = input.getAttribute('data-id');
+            const field = input.getAttribute('data-field');
+            const target = batchDraftItems.find((item) => item.id === id);
+            if (!target || !field) return;
+            target[field] = input.value;
+        });
+    });
+}
+
+function removeBatchDraft(draftId) {
+    batchDraftItems = batchDraftItems.filter((item) => item.id !== draftId);
+    renderBatchDrafts();
+}
+
+function readFilesAsDataUrls(fileList) {
+    const files = Array.from(fileList || []);
+    return Promise.all(files.map((file) => new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
+            resolve({
+                id: `draft-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                title: cleanName || 'Modelo sin título',
+                desc: 'Disponible en tienda',
+                priceUsd: '',
+                costUsd: '',
+                img: String(reader.result || '')
+            });
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+    }))).then((results) => results.filter(Boolean));
 }
 
 /* Vistas de Tienda / Dashboard Cliente / Dashboard Admin */
@@ -625,6 +744,8 @@ function renderAdminDashboard() {
             </div>
         `).join('');
     }
+
+    renderBatchDrafts();
 }
 
 function deleteProductById(prodId) {
@@ -658,7 +779,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!Array.isArray(productsList) || productsList.length === 0) {
         productsList = [...SAMPLE_PRODUCTS];
     }
-    mosaicBoxes = loadStorage(STORAGE_KEYS.mosaic, []);
     usersList = loadStorage(STORAGE_KEYS.users, []);
     currentSession = loadStorage(STORAGE_KEYS.session, null);
     guestCart = loadStorage(STORAGE_KEYS.guestCart, []);
@@ -756,7 +876,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Filtro por presupuesto en USD + botones rápidos + redirección al catálogo
+    // Filtro por presupuesto en USD
     const budgetInput = document.getElementById('budgetMaxInput');
     const clearBudgetBtn = document.getElementById('clearBudgetBtn');
     let budgetScrollTimer = null;
@@ -854,7 +974,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Modal de acceso / registro (admin y clientes)
+    // Modal de acceso / registro
     const authBackdrop = document.getElementById('authBackdrop');
     const closeAuthBtn = document.getElementById('closeAuthBtn');
     const drawerAuthLink = document.getElementById('drawerAuthLink');
@@ -1060,7 +1180,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clientClearCartBtn.addEventListener('click', clearCart);
     }
 
-    // Controles del Dashboard Admin
+    // Controles del Dashboard Admin: Tasa y WhatsApp
     const saveRateBtn = document.getElementById('saveRateBtn');
     const adminRateInput = document.getElementById('adminRateInput');
     const saveWhatsappBtn = document.getElementById('saveWhatsappBtn');
@@ -1093,9 +1213,105 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Controles de Carga Rápida por Categoría en Lote
+    const batchCategorySelect = document.getElementById('batchCategorySelect');
+    const batchPickFilesBtn = document.getElementById('batchPickFilesBtn');
+    const batchFilesInput = document.getElementById('batchFilesInput');
+    const batchAddBlankBtn = document.getElementById('batchAddBlankBtn');
+    const applyBatchDefaultsBtn = document.getElementById('applyBatchDefaultsBtn');
+    const clearBatchDraftsBtn = document.getElementById('clearBatchDraftsBtn');
+    const publishBatchBtn = document.getElementById('publishBatchBtn');
+
+    if (batchCategorySelect) {
+        batchCategorySelect.addEventListener('change', () => {
+            renderBatchDrafts();
+        });
+    }
+
+    if (batchPickFilesBtn && batchFilesInput) {
+        batchPickFilesBtn.addEventListener('click', () => batchFilesInput.click());
+        batchFilesInput.addEventListener('change', async () => {
+            if (!batchFilesInput.files || !batchFilesInput.files.length) return;
+            const addedDrafts = await readFilesAsDataUrls(batchFilesInput.files);
+            batchDraftItems = [...batchDraftItems, ...addedDrafts];
+            batchFilesInput.value = '';
+            renderBatchDrafts();
+        });
+    }
+
+    if (batchAddBlankBtn) {
+        batchAddBlankBtn.addEventListener('click', () => {
+            const nextNum = batchDraftItems.length + 1;
+            batchDraftItems.push({
+                id: `draft-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                title: `Modelo ${nextNum}`,
+                desc: 'Disponible en tienda',
+                priceUsd: '',
+                costUsd: '',
+                img: ''
+            });
+            renderBatchDrafts();
+        });
+    }
+
+    if (applyBatchDefaultsBtn) {
+        applyBatchDefaultsBtn.addEventListener('click', () => {
+            const defPrice = (document.getElementById('batchDefaultPrice')?.value || '').trim();
+            const defCost = (document.getElementById('batchDefaultCost')?.value || '').trim();
+            batchDraftItems = batchDraftItems.map((item) => ({
+                ...item,
+                priceUsd: defPrice !== '' ? defPrice : item.priceUsd,
+                costUsd: defCost !== '' ? defCost : item.costUsd
+            }));
+            renderBatchDrafts();
+        });
+    }
+
+    if (clearBatchDraftsBtn) {
+        clearBatchDraftsBtn.addEventListener('click', () => {
+            batchDraftItems = [];
+            renderBatchDrafts();
+        });
+    }
+
+    if (publishBatchBtn) {
+        publishBatchBtn.addEventListener('click', () => {
+            const category = batchCategorySelect ? batchCategorySelect.value : 'RELOJES';
+            const artKind = CATEGORY_ART_MAP[category] || 'reloj';
+            const validItems = batchDraftItems.filter((item) => {
+                const p = parseFloat(item.priceUsd);
+                return String(item.title || '').trim().length > 0 && Number.isFinite(p) && p > 0;
+            });
+
+            if (validItems.length === 0) return;
+
+            const newProducts = validItems.map((item, idx) => ({
+                id: `prod-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+                title: String(item.title).trim(),
+                category,
+                priceUsd: parseFloat(item.priceUsd),
+                costUsd: parseFloat(item.costUsd) || 0,
+                desc: String(item.desc || 'Disponible en tienda').trim(),
+                img: item.img || '',
+                artKind
+            }));
+
+            productsList = [...newProducts, ...productsList];
+            saveStorage(STORAGE_KEYS.products, productsList);
+
+            const publishedIds = new Set(validItems.map((v) => v.id));
+            batchDraftItems = batchDraftItems.filter((item) => !publishedIds.has(item.id));
+
+            renderShowcase();
+            renderCatalog();
+            renderAdminDashboard();
+        });
+    }
+
+    // Producto individual
     const newProdCategory = document.getElementById('newProdCategory');
     const uploadFields = document.getElementById('productUploadFields');
-    const fieldIds = ['newProdTitle', 'newProdPrice', 'newProdCost', 'pickFileBtn', 'saveImageBtn', 'downloadImgFileBtn', 'newProdImgUrl', 'applyUrlBtn', 'newProdDesc', 'publishProductBtn'];
+    const fieldIds = ['newProdTitle', 'newProdPrice', 'newProdCost', 'pickFileBtn', 'newProdImgUrl', 'applyUrlBtn', 'newProdDesc', 'publishProductBtn'];
 
     if (newProdCategory && uploadFields) {
         newProdCategory.addEventListener('change', () => {
@@ -1173,14 +1389,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!cat || !title || !(priceUsd > 0)) return;
 
-            const artByCat = {
-                'ARETES Y TOPOS': 'aretes',
-                'COLLARES Y CADENAS': 'collar',
-                'PULSERAS': 'pulsera',
-                'ANILLOS': 'anillo',
-                'SETS DE REGALO': 'combo'
-            };
-
             productsList.unshift({
                 id: `prod-${Date.now()}`,
                 title,
@@ -1189,7 +1397,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 costUsd: Number.isFinite(costUsd) ? costUsd : 0,
                 desc,
                 img: pendingProductImage,
-                artKind: artByCat[cat] || 'collar'
+                artKind: CATEGORY_ART_MAP[cat] || 'collar'
             });
 
             saveStorage(STORAGE_KEYS.products, productsList);

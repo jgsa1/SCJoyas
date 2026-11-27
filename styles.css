@@ -144,10 +144,10 @@ body.admin-mode {
     max-height: 52px;
 }
 
-.logo img {
-    max-height: 48px;
+.brand-logo-svg {
+    height: 44px;
     width: auto;
-    object-fit: contain;
+    max-width: 190px;
     display: block;
 }
 
@@ -417,7 +417,7 @@ body.admin-mode {
     cursor: pointer;
 }
 
-/* Tira rápida tipo app: Promo, Al mayor, Combos, Envío VE */
+/* Tira rápida tipo app */
 .app-highlights-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -463,94 +463,126 @@ body.admin-mode {
     font-size: 18px;
 }
 
-/* Filtro por presupuesto */
-.budget-filter-bar {
+/* Filtro de presupuesto máximo */
+.budget-filter-card {
+    margin-bottom: 20px;
+    padding: 15px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fffdf9 0%, #f6efe3 100%);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.budget-card-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 18px;
-    padding: 10px 14px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 12px;
-    box-shadow: var(--shadow-card);
 }
 
-.budget-filter-bar label {
-    font-size: 12px;
+.budget-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.budget-icon-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.budget-title {
+    display: block;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-main);
 }
 
-.budget-input {
-    max-width: 150px;
-    padding: 7px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border-soft);
-    font-family: inherit;
-    font-size: 12px;
-    background: #fff;
+.budget-sub {
+    font-size: 11px;
+    color: var(--text-muted);
 }
 
-/* Mosaico ilustrativo y editable */
-.store-mosaic-section {
-    margin-bottom: 24px;
-}
-
-.profile-mosaic {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px;
-}
-
-.mosaic-box {
-    position: relative;
-    min-height: 200px;
-    border-radius: 14px;
-    overflow: hidden;
-    background: var(--bg-soft);
-    border: 1px solid var(--border-soft);
-    box-shadow: var(--shadow-card);
-}
-
-.mosaic-box > img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    z-index: 0;
-    transition: transform 0.38s ease;
-}
-
-.store-mosaic-section .mosaic-box:hover > img,
-.store-mosaic-section .mosaic-box:active > img {
-    transform: scale(1.04);
-}
-
-.store-mosaic-add-btn {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: rgba(31, 27, 22, 0.88);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    padding: 7px 12px;
+.budget-equiv-pill {
+    background: #ffffff;
+    border: 1px solid rgba(184, 139, 58, 0.35);
+    color: var(--gold-dark);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 11px;
     border-radius: 999px;
-    font-family: inherit;
-    font-size: 12px;
-    cursor: pointer;
 }
 
-.store-mosaic-add-btn:hover {
-    background: var(--gold-dark);
+.budget-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.budget-preset-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: #ffffff;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.budget-preset-btn:hover,
+.budget-preset-btn.active {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    border-color: var(--gold-dark);
+    color: #ffffff;
+}
+
+.budget-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.budget-currency-field {
+    position: relative;
+    flex: 1;
+    min-width: 180px;
+}
+
+.budget-dollar-prefix {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold-dark);
+}
+
+.budget-input-modern {
+    width: 100%;
+    padding: 8px 12px 8px 26px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text-main);
 }
 
 /* Vitrina / Carrusel deslizable de Destacados */
@@ -618,34 +650,21 @@ body.admin-mode {
     color: var(--gold-dark);
 }
 
-.showcase-track,
-.auto-slider-track {
+.showcase-track.showcase-marquee-track {
+    overflow: hidden;
+    display: block;
+    padding-bottom: 4px;
+}
+
+.showcase-marquee-inner {
     display: flex;
     gap: 14px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    padding-bottom: 6px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--gold) transparent;
-}
-
-.auto-slider-track {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-.auto-slider-track::-webkit-scrollbar {
-    display: none;
-}
-
-.auto-slider-track > * {
-    flex: 0 0 auto;
+    width: max-content;
+    will-change: transform;
 }
 
 .showcase-card {
     flex: 0 0 220px;
-    scroll-snap-align: start;
     background: var(--bg-card);
     border: 1px solid var(--border-soft);
     border-radius: 14px;
@@ -674,7 +693,8 @@ body.admin-mode {
     background: var(--bg-soft);
 }
 
-.showcase-img-wrap img {
+.showcase-img-wrap img,
+.showcase-art-svg {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -706,7 +726,7 @@ body.admin-mode {
     color: var(--text-main);
 }
 
-/* Catálogo de accesorios con efecto joya */
+/* Catálogo de accesorios */
 .extra-products-section {
     margin-bottom: 24px;
 }
@@ -747,21 +767,6 @@ body.admin-mode {
     background: var(--bg-soft);
 }
 
-.card-img-frame::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(125deg, transparent 35%, rgba(255, 248, 224, 0.28) 50%, transparent 65%);
-    transform: translateX(-120%);
-    transition: transform 0.55s ease;
-    pointer-events: none;
-}
-
-.extra-card:hover .card-img-frame::after,
-.extra-card:active .card-img-frame::after {
-    transform: translateX(120%);
-}
-
 .card-img-frame img {
     width: 100%;
     height: 100%;
@@ -793,11 +798,6 @@ body.admin-mode {
     color: var(--text-muted);
 }
 
-.card-cost {
-    font-size: 11px;
-    color: var(--text-muted);
-}
-
 .extra-add-btn,
 .add-to-cart-btn {
     width: 100%;
@@ -817,11 +817,6 @@ body.admin-mode {
 .extra-add-btn:hover,
 .add-to-cart-btn:hover {
     filter: brightness(1.05);
-}
-
-.extra-add-btn:active,
-.add-to-cart-btn:active {
-    transform: scale(0.98);
 }
 
 /* Cómo pedir */
@@ -1088,7 +1083,7 @@ body.admin-mode {
     gap: 5px;
 }
 
-/* Atención al cliente flotante (carita + micrófono + preguntas + requerimiento) */
+/* Atención al cliente flotante */
 .support-widget-wrap {
     position: fixed;
     right: 18px;
@@ -1331,93 +1326,97 @@ body.admin-mode .support-widget-wrap {
     color: var(--text-muted);
 }
 
-.admin-mosaic .mosaic-box {
-    min-height: 245px;
-    padding: 10px;
+/* Carga en lote por categoría */
+.batch-defaults-bar {
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.mosaic-box-inner {
-    position: relative;
-    z-index: 2;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.92);
-    padding: 9px;
-    border-radius: 10px;
-    border: 1px solid rgba(184, 139, 58, 0.25);
-}
-
-.mosaic-box-header {
-    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
 }
 
-.mosaic-shape-badge {
-    font-size: 11px;
+.batch-defaults-label {
+    font-size: 12px;
     font-weight: 600;
     color: var(--gold-dark);
 }
 
-.mosaic-move-group {
-    display: flex;
-    gap: 4px;
-}
-
-.mosaic-mini-btn {
-    border: 1px solid var(--border-soft);
-    background: #fff;
-    color: var(--text-main);
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 11px;
-    font-weight: 500;
-    cursor: pointer;
-}
-
-.mosaic-mini-btn:hover:not(:disabled) {
-    border-color: var(--gold);
-    background: var(--gold-soft);
-}
-
-.mosaic-mini-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.mosaic-mini-btn.del {
-    color: var(--danger);
-}
-
-.mosaic-slot-actions,
-.mosaic-product-row {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-}
-
-.mosaic-url-input,
-.box-title-input,
-.box-price-input {
-    flex: 1;
-    min-width: 70px;
-    padding: 5px 8px;
-    border-radius: 6px;
+.batch-defaults-bar input {
+    width: 135px;
+    padding: 7px 9px;
+    border-radius: 8px;
     border: 1px solid var(--border-soft);
     background: #fff;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12px;
 }
 
-.mosaic-status-note {
-    font-size: 11px;
-    color: var(--text-muted);
+.batch-items-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.batch-item-row {
+    display: grid;
+    grid-template-columns: 68px 1fr 110px 100px auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+}
+
+.batch-thumb-wrap {
+    width: 68px;
+    height: 68px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--border-soft);
+}
+
+.batch-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.batch-fields-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.batch-input {
+    width: 100%;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: #fff;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.batch-publish-footer {
+    margin-top: 14px;
+}
+
+@media (max-width: 720px) {
+    .batch-item-row {
+        grid-template-columns: 60px 1fr auto;
+    }
+    .batch-price-cell,
+    .batch-cost-cell {
+        grid-column: span 1;
+    }
 }
 
 .admin-inline-row {
@@ -1513,13 +1512,6 @@ body.admin-mode .support-widget-wrap {
     border-radius: 10px;
     border: 1px solid var(--border-soft);
     margin-top: 8px;
-}
-
-.admin-prod-thumb {
-    width: 48px;
-    height: 48px;
-    object-fit: cover;
-    border-radius: 8px;
 }
 
 .admin-prod-meta strong {
@@ -1751,155 +1743,4 @@ body.admin-mode .support-widget-wrap {
     font-family: inherit;
     font-size: 12px;
     cursor: pointer;
-}
-
-/* Filtro de presupuesto máximo rediseñado (sin alterar estructura base) */
-.budget-filter-card {
-    margin-bottom: 20px;
-    padding: 15px 16px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #fffdf9 0%, #f6efe3 100%);
-    border: 1px solid var(--border-soft);
-    box-shadow: var(--shadow-card);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.budget-card-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.budget-title-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.budget-icon-badge {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 19px;
-    flex-shrink: 0;
-}
-
-.budget-title {
-    display: block;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-main);
-}
-
-.budget-sub {
-    font-size: 11px;
-    color: var(--text-muted);
-}
-
-.budget-equiv-pill {
-    background: #ffffff;
-    border: 1px solid rgba(184, 139, 58, 0.35);
-    color: var(--gold-dark);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 5px 11px;
-    border-radius: 999px;
-}
-
-.budget-presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-}
-
-.budget-preset-btn {
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border-soft);
-    background: #ffffff;
-    color: var(--text-main);
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.budget-preset-btn:hover,
-.budget-preset-btn.active {
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
-    border-color: var(--gold-dark);
-    color: #ffffff;
-}
-
-.budget-input-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-}
-
-.budget-currency-field {
-    position: relative;
-    flex: 1;
-    min-width: 180px;
-}
-
-.budget-dollar-prefix {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--gold-dark);
-}
-
-.budget-input-modern {
-    width: 100%;
-    padding: 8px 12px 8px 26px;
-    border-radius: 10px;
-    border: 1px solid var(--border-soft);
-    background: #ffffff;
-    font-family: inherit;
-    font-size: 12px;
-    color: var(--text-main);
-}
-
-/* Movimiento continuo garantizado de la vitrina destacada */
-.showcase-track.showcase-marquee-track {
-    overflow: hidden;
-    display: block;
-    scroll-snap-type: none;
-    scroll-behavior: auto;
-    padding-bottom: 4px;
-}
-
-.showcase-marquee-inner {
-    display: flex;
-    gap: 14px;
-    width: max-content;
-    will-change: transform;
-}
-
-.showcase-art-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
-.brand-logo-svg {
-    height: 44px;
-    width: auto;
-    max-width: 190px;
-    display: block;
 }

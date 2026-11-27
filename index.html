@@ -118,6 +118,7 @@
             <li><a href="#catalogo" class="cat-filter-link" data-category="COLLARES Y CADENAS">COLLARES Y CADENAS</a></li>
             <li><a href="#catalogo" class="cat-filter-link" data-category="PULSERAS">PULSERAS</a></li>
             <li><a href="#catalogo" class="cat-filter-link" data-category="ANILLOS">ANILLOS</a></li>
+            <li><a href="#catalogo" class="cat-filter-link" data-category="RELOJES">RELOJES</a></li>
             <li><a href="#catalogo" class="cat-filter-link" data-category="SETS DE REGALO">SETS DE REGALO</a></li>
             <li><a href="#catalogo" class="cat-filter-link" data-category="">VER TODO</a></li>
         </ul>
@@ -130,7 +131,7 @@
             <button type="button" class="reset-cat-btn" id="resetCategoryFilterBtn" hidden>Ver todo</button>
         </div>
 
-        <!-- Accesos rápidos tipo app: Promo, Novedades al mayor, Combos, Envío a Venezuela -->
+        <!-- Accesos rápidos tipo app -->
         <section class="app-highlights-strip" id="appHighlightsStrip" aria-label="Destacados rápidos">
             <button type="button" class="app-story-chip" data-filter-type="promo" data-category="SETS DE REGALO">
                 <span class="app-story-icon"><i class='bx bxs-gift'></i></span>
@@ -150,7 +151,7 @@
             </button>
         </section>
 
-        <!-- Filtro por presupuesto máximo en USD rediseñado y redirigido al catálogo -->
+        <!-- Filtro por presupuesto máximo en USD -->
         <section class="budget-filter-card" id="storeBudgetFilterBar">
             <div class="budget-card-top">
                 <div class="budget-title-wrap">
@@ -179,12 +180,7 @@
             </div>
         </section>
 
-        <!-- Mosaico Tipo Perfil en la Tienda -->
-        <section class="store-mosaic-section" id="storeMosaicSection" hidden>
-            <div class="profile-mosaic" id="storeMosaicGrid"></div>
-        </section>
-
-        <!-- Carrusel / Vitrina Deslizable de Destacados con movimiento continuo -->
+        <!-- Carrusel / Vitrina Deslizable de Destacados -->
         <section class="showcase-section" id="showcaseSection">
             <div class="showcase-header">
                 <div>
@@ -205,7 +201,7 @@
             </div>
         </section>
 
-        <!-- Sección de Accesorios Publicados (Filtrable por categoría y presupuesto) -->
+        <!-- Sección de Accesorios Publicados -->
         <section class="extra-products-section" id="extraProductsSection">
             <h2 class="section-subtitle" id="catalogHeading">Accesorios disponibles</h2>
             <div class="extra-products-grid" id="extraProductsGrid"></div>
@@ -264,6 +260,7 @@
                     <button type="button" class="footer-cat-chip footer-cat-btn" data-category="ARETES Y TOPOS">Aretes</button>
                     <button type="button" class="footer-cat-chip footer-cat-btn" data-category="PULSERAS">Pulseras</button>
                     <button type="button" class="footer-cat-chip footer-cat-btn" data-category="ANILLOS">Anillos</button>
+                    <button type="button" class="footer-cat-chip footer-cat-btn" data-category="RELOJES">Relojes</button>
                 </div>
             </div>
             <div class="brand-footer-bottom">
@@ -298,6 +295,7 @@
                 <button type="button" class="btn-outline client-cat-btn" data-category="COLLARES Y CADENAS">COLLARES Y CADENAS</button>
                 <button type="button" class="btn-outline client-cat-btn" data-category="PULSERAS">PULSERAS</button>
                 <button type="button" class="btn-outline client-cat-btn" data-category="ANILLOS">ANILLOS</button>
+                <button type="button" class="btn-outline client-cat-btn" data-category="RELOJES">RELOJES</button>
                 <button type="button" class="btn-outline client-cat-btn" data-category="SETS DE REGALO">SETS DE REGALO</button>
             </div>
         </div>
@@ -335,7 +333,7 @@
         </div>
     </section>
 
-    <!-- PANEL ADMINISTRATIVO (Solo activo al iniciar sesión como administrador) -->
+    <!-- PANEL ADMINISTRATIVO -->
     <section class="admin-dashboard" id="adminDashboard" hidden>
         <div class="admin-dash-top">
             <div>
@@ -379,22 +377,65 @@
             </div>
         </div>
 
-        <div class="admin-card">
+        <!-- Carga rápida en lote por categoría (10+ modelos con distinto precio y nombre a la vez) -->
+        <div class="admin-card" id="batchUploadCard">
             <div class="mosaic-top-bar">
                 <div>
-                    <h3><i class='bx bx-layout'></i> Recuadros tipo perfil en inicio</h3>
-                    <p class="collage-sub">Coloca foto en cada ventana; al quitar la foto se limpia todo el recuadro</p>
+                    <h3><i class='bx bx-layer-plus'></i> Carga rápida por categoría (múltiples modelos)</h3>
+                    <p class="collage-sub">Elige la categoría, selecciona varias fotos a la vez y asigna nombre y precio a cada modelo sin repetir uno por uno.</p>
                 </div>
-                <button type="button" class="btn-outline" id="resetMosaicBtn">
-                    <i class='bx bx-reset'></i> Limpiar recuadros
-                </button>
+                <span class="cart-chip" id="batchDraftCountBadge">0 modelos</span>
             </div>
 
-            <div class="profile-mosaic admin-mosaic" id="adminMosaicGrid"></div>
+            <div class="admin-two-cols" style="margin-top:12px;">
+                <div class="form-group">
+                    <label for="batchCategorySelect">1. Categoría destino</label>
+                    <select id="batchCategorySelect" class="admin-select">
+                        <option value="RELOJES">RELOJES</option>
+                        <option value="ARETES Y TOPOS">ARETES Y TOPOS</option>
+                        <option value="COLLARES Y CADENAS">COLLARES Y CADENAS</option>
+                        <option value="PULSERAS">PULSERAS</option>
+                        <option value="ANILLOS">ANILLOS</option>
+                        <option value="SETS DE REGALO">SETS DE REGALO</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>2. Seleccionar varias fotos a la vez</label>
+                    <div class="admin-inline-row">
+                        <input type="file" id="batchFilesInput" accept="image/*" multiple hidden>
+                        <button type="button" class="admin-btn-secondary" id="batchPickFilesBtn">
+                            <i class='bx bx-images'></i> Elegir varias fotos
+                        </button>
+                        <button type="button" class="btn-outline" id="batchAddBlankBtn">
+                            <i class='bx bx-plus'></i> Modelo sin foto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="batch-defaults-bar" id="batchDefaultsBar" hidden>
+                <span class="batch-defaults-label">Aplicar base a todos los borradores:</span>
+                <input type="number" step="0.01" min="0.1" id="batchDefaultPrice" placeholder="Precio base ($)">
+                <input type="number" step="0.01" min="0" id="batchDefaultCost" placeholder="Costo base ($)">
+                <button type="button" class="btn-outline" id="applyBatchDefaultsBtn">Aplicar a todos</button>
+                <button type="button" class="btn-outline" id="clearBatchDraftsBtn">Limpiar lote</button>
+            </div>
+
+            <div class="batch-items-list" id="batchDraftsList">
+                <p class="empty-state">Selecciona una categoría y haz clic en "Elegir varias fotos" para cargar varios modelos de una vez.</p>
+            </div>
+
+            <div class="batch-publish-footer" id="batchPublishFooter" hidden>
+                <button type="button" class="add-to-cart-btn" id="publishBatchBtn">
+                    PUBLICAR TODOS LOS MODELOS EN RELOJES
+                </button>
+            </div>
         </div>
 
+        <!-- Agregar accesorio individual -->
         <div class="admin-card">
-            <h3><i class='bx bx-plus-circle'></i> Agregar nuevo accesorio</h3>
+            <h3><i class='bx bx-plus-circle'></i> Agregar accesorio individual</h3>
             <form id="addProductForm">
                 <div class="form-group">
                     <label for="newProdCategory">1. Selecciona la categoría</label>
@@ -404,6 +445,7 @@
                         <option value="COLLARES Y CADENAS">COLLARES Y CADENAS</option>
                         <option value="PULSERAS">PULSERAS</option>
                         <option value="ANILLOS">ANILLOS</option>
+                        <option value="RELOJES">RELOJES</option>
                         <option value="SETS DE REGALO">SETS DE REGALO</option>
                     </select>
                 </div>
@@ -411,7 +453,7 @@
                 <div id="productUploadFields" class="product-upload-fields disabled-step">
                     <div class="form-group">
                         <label for="newProdTitle">2. Nombre del accesorio</label>
-                        <input type="text" id="newProdTitle" required disabled placeholder="Ej. Collar Corazón Acero">
+                        <input type="text" id="newProdTitle" required disabled placeholder="Ej. Reloj Dorado Malla Fina">
                     </div>
 
                     <div class="admin-two-cols">
@@ -426,17 +468,11 @@
                     </div>
 
                     <div class="form-group">
-                        <label>3. Subir y guardar archivo de foto en la categoría</label>
+                        <label>3. Subir foto</label>
                         <div class="admin-inline-row">
                             <input type="file" id="newProdFile" accept="image/*" hidden>
                             <button type="button" class="admin-btn-secondary" id="pickFileBtn" disabled>
                                 <i class='bx bx-upload'></i> Cargar foto
-                            </button>
-                            <button type="button" class="btn-outline" id="saveImageBtn" disabled>
-                                <i class='bx bx-check'></i> Guardar foto
-                            </button>
-                            <button type="button" class="btn-outline" id="downloadImgFileBtn" disabled>
-                                <i class='bx bx-download'></i> Guardar archivo
                             </button>
                         </div>
                         <small class="form-status" id="imgSaveStatus">Primero selecciona una categoría arriba.</small>
@@ -457,7 +493,7 @@
 
                     <div class="form-group">
                         <label for="newProdDesc">Descripción</label>
-                        <input type="text" id="newProdDesc" required disabled placeholder="Acero quirúrgico inoxidable">
+                        <input type="text" id="newProdDesc" required disabled placeholder="Acabado dorado resistente">
                     </div>
 
                     <button type="submit" class="add-to-cart-btn" id="publishProductBtn" disabled>PUBLICAR ACCESORIO</button>
@@ -471,7 +507,7 @@
         </div>
     </section>
 
-    <!-- Atención al Cliente Flotante (Carita con micrófono + Preguntas y requerimiento) -->
+    <!-- Atención al Cliente Flotante -->
     <div class="support-widget-wrap" id="supportWidgetWrap">
         <div class="support-panel" id="supportPanel" hidden>
             <div class="support-panel-header">
@@ -513,7 +549,7 @@
         </button>
     </div>
 
-    <!-- Barra de Navegación Inferior Fija (5 accesos en la tienda) -->
+    <!-- Barra de Navegación Inferior Fija -->
     <nav class="bottom-nav" id="bottomNav">
         <a href="#top" class="bottom-item active" id="bottomStoreLink">
             <i class='bx bx-home'></i>
