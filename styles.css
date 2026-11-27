@@ -417,6 +417,52 @@ body.admin-mode {
     cursor: pointer;
 }
 
+/* Tira rápida tipo app: Promo, Al mayor, Combos, Envío VE */
+.app-highlights-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.app-story-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 8px;
+    border-radius: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+    transition: all 0.2s ease;
+}
+
+.app-story-chip:hover,
+.app-story-chip.active {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    color: var(--gold-dark);
+}
+
+.app-story-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--bg-soft);
+    border: 1.5px solid var(--gold);
+    color: var(--gold-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
 /* Filtro por presupuesto */
 .budget-filter-bar {
     display: flex;
@@ -778,6 +824,41 @@ body.admin-mode {
     transform: scale(0.98);
 }
 
+/* Cómo pedir */
+.how-to-order-section {
+    margin-bottom: 24px;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-card);
+}
+
+.how-to-order-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.how-order-step {
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+}
+
+.how-order-step strong {
+    display: block;
+    font-size: 13px;
+    color: var(--gold-dark);
+    margin-bottom: 4px;
+}
+
+.how-order-step span {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
 /* Carrito */
 .store-cart-section {
     background: var(--bg-card);
@@ -1007,7 +1088,7 @@ body.admin-mode {
     gap: 5px;
 }
 
-/* Atención al cliente flotante (carita + micrófono + requerimiento) */
+/* Atención al cliente flotante (carita + micrófono + preguntas + requerimiento) */
 .support-widget-wrap {
     position: fixed;
     right: 18px;
@@ -1059,7 +1140,7 @@ body.admin-mode .support-widget-wrap {
 }
 
 .support-panel {
-    width: 265px;
+    width: 280px;
     background: var(--bg-card);
     border: 1px solid var(--border-soft);
     border-radius: 14px;
@@ -1091,6 +1172,33 @@ body.admin-mode .support-widget-wrap {
     align-items: center;
     justify-content: center;
     cursor: pointer;
+}
+
+.support-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.support-faq-btn {
+    text-align: left;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-soft);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.support-faq-btn:hover,
+.support-faq-btn.active {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    color: var(--gold-dark);
 }
 
 .support-label {
@@ -1467,7 +1575,7 @@ body.admin-mode .support-widget-wrap {
     color: var(--text-muted);
 }
 
-/* Barra inferior */
+/* Barra inferior de 5 accesos */
 .bottom-nav {
     position: fixed;
     left: 0;
@@ -1475,10 +1583,10 @@ body.admin-mode .support-widget-wrap {
     bottom: 0;
     z-index: 950;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     background: #ffffff;
     border-top: 1px solid var(--border-soft);
-    padding: 6px 0;
+    padding: 6px 2px;
 }
 
 .bottom-item {
@@ -1489,11 +1597,12 @@ body.admin-mode .support-widget-wrap {
     gap: 2px;
     text-decoration: none;
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 10px;
+    font-weight: 500;
 }
 
 .bottom-item i {
-    font-size: 20px;
+    font-size: 19px;
 }
 
 .bottom-item.active {
@@ -1643,6 +1752,158 @@ body.admin-mode .support-widget-wrap {
     font-size: 12px;
     cursor: pointer;
 }
-```[cite: 4]
+/* Filtro de presupuesto máximo rediseñado (integrado sin alterar estructura base) */
+.budget-filter-card {
+    margin-bottom: 20px;
+    padding: 15px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fffdf9 0%, #f6efe3 100%);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
 
-¿Quieres que revisemos ahora `script.js` para activar el avance automático cada segundo en `#showcaseTrack` y el filtro por presupuesto?
+.budget-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.budget-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.budget-icon-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.budget-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.budget-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.budget-equiv-pill {
+    background: #ffffff;
+    border: 1px solid rgba(184, 139, 58, 0.35);
+    color: var(--gold-dark);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+}
+
+.budget-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.budget-preset-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: #ffffff;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.budget-preset-btn:hover,
+.budget-preset-btn.active {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    border-color: var(--gold-dark);
+    color: #ffffff;
+}
+
+.budget-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.budget-currency-field {
+    position: relative;
+    flex: 1;
+    min-width: 180px;
+}
+
+.budget-dollar-prefix {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold-dark);
+}
+
+.budget-input-modern {
+    width: 100%;
+    padding: 8px 12px 8px 26px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text-main);
+}
+
+/* Movimiento continuo de la vitrina destacada */
+.showcase-track {
+    overflow: hidden;
+    display: block;
+    padding-bottom: 4px;
+}
+
+.showcase-marquee-inner {
+    display: flex;
+    gap: 14px;
+    width: max-content;
+    animation: scShowcaseMarquee 32s linear infinite;
+}
+
+.showcase-track:hover .showcase-marquee-inner,
+.showcase-track.is-paused .showcase-marquee-inner {
+    animation-play-state: paused;
+}
+
+.showcase-art-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+@keyframes scShowcaseMarquee {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}

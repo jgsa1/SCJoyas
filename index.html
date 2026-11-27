@@ -81,7 +81,7 @@
             <li><a href="#top" id="navInicioLink">INICIO</a></li>
             <li><a href="#catalogo" id="navTiendaLink">TIENDA</a></li>
             <li class="has-sub">
-                <a href="#contacto-drawer" id="navInfoLink">INFORMACIÓN</a>
+                <a href="#comoPedir" id="navInfoLink">INFORMACIÓN</a>
                 <i class='bx bx-chevron-right'></i>
             </li>
             <li class="drawer-contact-item">
@@ -123,20 +123,62 @@
             <button type="button" class="reset-cat-btn" id="resetCategoryFilterBtn" hidden>Ver todo</button>
         </div>
 
-        <!-- Filtro por presupuesto máximo en USD -->
-        <section class="budget-filter-bar" id="storeBudgetFilterBar">
-            <label for="budgetMaxInput">Presupuesto máx. ($):</label>
-            <input type="number" step="0.01" min="0" id="budgetMaxInput" placeholder="Ej. 3 o 5">
-            <button type="button" class="btn-outline" id="clearBudgetBtn">Limpiar</button>
+        <!-- Accesos rápidos tipo app: Promo, Novedades al mayor, Combos, Envío a Venezuela -->
+        <section class="app-highlights-strip" id="appHighlightsStrip" aria-label="Destacados rápidos">
+            <button type="button" class="app-story-chip" data-filter-type="promo" data-category="SETS DE REGALO">
+                <span class="app-story-icon"><i class='bx bxs-gift'></i></span>
+                <span>Promo</span>
+            </button>
+            <button type="button" class="app-story-chip" data-filter-type="mayor" data-category="">
+                <span class="app-story-icon"><i class='bx bxs-package'></i></span>
+                <span>Al mayor</span>
+            </button>
+            <button type="button" class="app-story-chip" data-filter-type="combos" data-category="SETS DE REGALO">
+                <span class="app-story-icon"><i class='bx bxs-sparkles'></i></span>
+                <span>Combos</span>
+            </button>
+            <button type="button" class="app-story-chip" data-filter-type="envio" data-category="">
+                <span class="app-story-icon"><i class='bx bxs-truck'></i></span>
+                <span>Envío VE</span>
+            </button>
         </section>
 
-        <!-- Mosaico Tipo Perfil en la Tienda -->
+        <!-- Filtro por presupuesto máximo en USD rediseñado y redirigido al catálogo -->
+        <section class="budget-filter-card" id="storeBudgetFilterBar">
+            <div class="budget-card-top">
+                <div class="budget-title-wrap">
+                    <span class="budget-icon-badge"><i class='bx bx-wallet-alt'></i></span>
+                    <div>
+                        <label for="budgetMaxInput" class="budget-title">Presupuesto máximo</label>
+                        <p class="budget-sub">Filtra piezas según tu monto en dólares y mira su referencia en Bs.</p>
+                    </div>
+                </div>
+                <span class="budget-equiv-pill" id="budgetEquivBadge">Sin límite</span>
+            </div>
+
+            <div class="budget-presets" role="group" aria-label="Montos rápidos en dólares">
+                <button type="button" class="budget-preset-btn" data-budget="3">Hasta $3</button>
+                <button type="button" class="budget-preset-btn" data-budget="5">Hasta $5</button>
+                <button type="button" class="budget-preset-btn" data-budget="8">Hasta $8</button>
+                <button type="button" class="budget-preset-btn" data-budget="10">Hasta $10</button>
+            </div>
+
+            <div class="budget-input-row">
+                <div class="budget-currency-field">
+                    <span class="budget-dollar-prefix">$</span>
+                    <input type="number" step="0.01" min="0" id="budgetMaxInput" class="budget-input-modern" placeholder="Monto personalizado (ej. 4.50)">
+                </div>
+                <button type="button" class="btn-outline" id="clearBudgetBtn">Limpiar</button>
+            </div>
+        </section>
+
+        <!-- Mosaico Tipo Perfil en la Tienda (estructura base preservada) -->
         <section class="store-mosaic-section" id="storeMosaicSection" hidden>
             <div class="profile-mosaic" id="storeMosaicGrid"></div>
         </section>
 
-        <!-- Carrusel / Vitrina Deslizable de Destacados -->
-        <section class="showcase-section" id="showcaseSection" hidden>
+        <!-- Carrusel / Vitrina Deslizable de Destacados con movimiento continuo -->
+        <section class="showcase-section" id="showcaseSection">
             <div class="showcase-header">
                 <div>
                     <span class="showcase-kicker">SELECCIÓN SC JOYAS</span>
@@ -151,13 +193,34 @@
                     </button>
                 </div>
             </div>
-            <div class="showcase-track" id="showcaseTrack"></div>
+            <div class="showcase-track" id="showcaseTrack">
+                <div class="showcase-marquee-inner" id="showcaseMarqueeInner"></div>
+            </div>
         </section>
 
-        <!-- Sección de Accesorios Publicados (Filtrable por categoría) -->
-        <section class="extra-products-section" id="extraProductsSection" hidden>
+        <!-- Sección de Accesorios Publicados (Filtrable por categoría y presupuesto) -->
+        <section class="extra-products-section" id="extraProductsSection">
             <h2 class="section-subtitle" id="catalogHeading">Accesorios disponibles</h2>
             <div class="extra-products-grid" id="extraProductsGrid"></div>
+        </section>
+
+        <!-- Guía interactiva: Cómo pedir -->
+        <section class="how-to-order-section" id="comoPedir">
+            <h2 class="section-subtitle">Cómo pedir</h2>
+            <div class="how-to-order-grid">
+                <div class="how-order-step">
+                    <strong>1. Elige tus piezas</strong>
+                    <span>Filtra por categoría o presupuesto y agrégalas al carrito.</span>
+                </div>
+                <div class="how-order-step">
+                    <strong>2. Revisa tu total</strong>
+                    <span>Consulta el monto en dólares y su referencia en bolívares.</span>
+                </div>
+                <div class="how-order-step">
+                    <strong>3. Envía por WhatsApp</strong>
+                    <span>Confirma disponibilidad, pago y envío a toda Venezuela.</span>
+                </div>
+            </div>
         </section>
 
         <!-- Carrito Activo en la Tienda -->
@@ -265,7 +328,7 @@
         </div>
     </section>
 
-    <!-- Atención al Cliente Flotante (Carita con micrófono + Tipo de requerimiento) -->
+    <!-- Atención al Cliente Flotante (Carita con micrófono + Preguntas y requerimiento) -->
     <div class="support-widget-wrap" id="supportWidgetWrap">
         <div class="support-panel" id="supportPanel" hidden>
             <div class="support-panel-header">
@@ -274,10 +337,20 @@
                     <i class='bx bx-x'></i>
                 </button>
             </div>
+
+            <div class="support-faq-list" aria-label="Preguntas frecuentes">
+                <button type="button" class="support-faq-btn" data-question="¿Hacen envíos a toda Venezuela?">¿Hacen envíos a toda Venezuela?</button>
+                <button type="button" class="support-faq-btn" data-question="¿Tienen precio al mayor y al detal?">¿Tienen precio al mayor y al detal?</button>
+                <button type="button" class="support-faq-btn" data-question="¿Cómo se calcula el precio en bolívares según la tasa del día?">¿Cómo calculan el precio en Bs.?</button>
+                <button type="button" class="support-faq-btn" data-question="¿Qué métodos de pago aceptan?">¿Qué métodos de pago aceptan?</button>
+            </div>
+
             <label for="supportRequestType" class="support-label">Tipo de requerimiento</label>
             <select id="supportRequestType" class="support-select">
                 <option value="Consulta de pedido">Consulta de pedido</option>
                 <option value="Disponibilidad y precios">Disponibilidad y precios</option>
+                <option value="Precio al mayor">Precio al mayor</option>
+                <option value="Envíos a toda Venezuela">Envíos a toda Venezuela</option>
                 <option value="Cambios o devoluciones">Cambios o devoluciones</option>
                 <option value="Reclamo o soporte">Reclamo o soporte</option>
                 <option value="Otro requerimiento">Otro requerimiento</option>
@@ -433,11 +506,19 @@
         </div>
     </section>
 
-    <!-- Barra de Navegación Inferior Fija (Solo en la tienda) -->
+    <!-- Barra de Navegación Inferior Fija (5 accesos en la tienda) -->
     <nav class="bottom-nav" id="bottomNav">
-        <a href="#catalogo" class="bottom-item active" id="bottomStoreLink">
-            <i class='bx bx-store'></i>
-            <span>Tienda</span>
+        <a href="#top" class="bottom-item active" id="bottomStoreLink">
+            <i class='bx bx-home'></i>
+            <span>Inicio</span>
+        </a>
+        <a href="#catalogo" class="bottom-item" id="bottomCategoryLink">
+            <i class='bx bx-category'></i>
+            <span>Categorías</span>
+        </a>
+        <a href="#search" class="bottom-item" id="bottomSearchLink">
+            <i class='bx bx-search'></i>
+            <span>Buscar</span>
         </a>
         <a href="#storeCartSection" class="bottom-item" id="bottomCartLink">
             <div class="bottom-cart-wrap">
@@ -446,9 +527,9 @@
             </div>
             <span>Carrito</span>
         </a>
-        <a href="#cuenta" class="bottom-item" id="bottomAccountLink">
-            <i class='bx bx-user'></i>
-            <span>Mi cuenta</span>
+        <a href="#comoPedir" class="bottom-item" id="bottomHowToOrderLink">
+            <i class='bx bx-help-circle'></i>
+            <span>Cómo pedir</span>
         </a>
     </nav>
 
