@@ -1753,10 +1753,3 @@ body.admin-mode .support-widget-wrap {
     font-size: 12px;
     cursor: pointer;
 }
-```[cite: 4]
-
-### Recordatorio rápido al guardar
-* Pon la imagen desvanecida (`fondo-sc-joyas.jpg`) en la misma carpeta donde tu servidor sirve los archivos estáticos.
-* Recarga la página en el navegador con **`Ctrl + F5`** para ver el cambio sin caché anterior.
-
-¿Cómo se ve en tu pantalla al cargarlo?
