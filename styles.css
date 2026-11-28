@@ -12,8 +12,7 @@
     --success: #247a4c;
     --whatsapp: #25d366;
     --shadow-card: 0 8px 24px rgba(45, 34, 15, 0.08);
-    /* Motivo de joyería dorada desvanecido */
-    --bg-jewel-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23b88b3a' stroke-opacity='0.22' stroke-width='1.35'%3E%3Cpolygon points='60,26 80,48 60,70 40,48'/%3E%3Ccircle cx='60' cy='48' r='14' stroke-dasharray='3 3'/%3E%3Ccircle cx='180' cy='68' r='22'/%3E%3Ccircle cx='180' cy='68' r='14'/%3E%3Cpath d='M38 166 Q92 212 146 166'/%3E%3Ccircle cx='92' cy='190' r='5'/%3E%3Cpolygon points='182,152 198,172 182,192 166,172'/%3E%3Ccircle cx='125' cy='118' r='3' fill='%23b88b3a' fill-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
+    --bg-jewel-image: url("fondo-sc-joyas.jpg");
 }
 
 * {
@@ -30,10 +29,12 @@ body {
     font-family: 'Poppins', sans-serif;
     background-color: var(--bg-main);
     background-image:
-        radial-gradient(ellipse at 50% 35%, rgba(248, 242, 230, 0.42) 0%, rgba(245, 238, 224, 0.86) 85%),
-        var(--bg-jewel-pattern);
+        linear-gradient(180deg, rgba(245, 238, 224, 0.72) 0%, rgba(245, 238, 224, 0.86) 100%),
+        var(--bg-jewel-image);
     background-attachment: fixed;
-    background-size: cover, 240px 240px;
+    background-position: center top;
+    background-size: cover;
+    background-repeat: no-repeat;
     color: var(--text-main);
     padding-bottom: 84px;
     line-height: 1.5;
@@ -1752,3 +1753,10 @@ body.admin-mode .support-widget-wrap {
     font-size: 12px;
     cursor: pointer;
 }
+```[cite: 4]
+
+### Recordatorio rápido al guardar
+* Pon la imagen desvanecida (`fondo-sc-joyas.jpg`) en la misma carpeta donde tu servidor sirve los archivos estáticos.
+* Recarga la página en el navegador con **`Ctrl + F5`** para ver el cambio sin caché anterior.
+
+¿Cómo se ve en tu pantalla al cargarlo?
