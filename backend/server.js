@@ -1,4 +1,5 @@
 require('dotenv').config();
+const crypto = require('crypto');
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -9,7 +10,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '15mb' }));
 
 // Sirve el frontend estático (index.html / indice.html, CSS, JS, imágenes) desde la carpeta raíz del proyecto
 app.use(express.static(path.join(__dirname, '..')));
@@ -30,6 +31,49 @@ async function queryWithRetry(sql, params = [], retries = 2) {
       await new Promise((resolve) => setTimeout(resolve, 1200));
     }
   }
+}
+
+// Sube imagen a Cloudinary si existen credenciales en entorno; si es URL http(s), la conserva
+async function resolverImagenJoya(imagenEntrada) {
+  const valor = String(imagenEntrada || '').trim();
+  if (!valor) return '';
+
+  if (/^https?:\/\//i.test(valor)) {
+    return valor;
+  }
+
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+
+  if (!cloudName || !apiKey || !apiSecret) {
+    return valor;
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = 'sc_joyas';
+  const signatureBase = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+  const signature = crypto.createHash('sha1').update(signatureBase).digest('hex');
+
+  const formData = new URLSearchParams();
+  formData.append('file', valor);
+  formData.append('api_key', apiKey);
+  formData.append('timestamp', String(timestamp));
+  formData.append('folder', folder);
+  formData.append('signature', signature);
+
+  const resp = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    throw new Error(`Error al subir imagen a Cloudinary: ${errText}`);
+  }
+
+  const data = await resp.json();
+  return data.secure_url || data.url || valor;
 }
 
 const INTERVALO_TASA_DIARIA_MS = 24 * 60 * 60 * 1000;
@@ -90,16 +134,28 @@ async function obtenerTasaBcvDiaria(forzar = false) {
   };
 }
 
-// Crea las tablas joyas y usuarios si aún no existen en PostgreSQL
+// Crea o actualiza las tablas joyas y usuarios en PostgreSQL (Neon)
 async function inicializarBaseDeDatos() {
   try {
     await queryWithRetry(`
       CREATE TABLE IF NOT EXISTS joyas (
         id SERIAL PRIMARY KEY,
         nombre VARCHAR(255) NOT NULL,
+        categoria VARCHAR(120) DEFAULT 'JOYERÍA',
         precio NUMERIC(12, 2) NOT NULL CHECK (precio >= 0),
+        precio_costo NUMERIC(12, 2) DEFAULT 0 CHECK (precio_costo >= 0),
+        descripcion TEXT DEFAULT '',
+        imagen_url TEXT DEFAULT '',
         creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
+    `);
+
+    await queryWithRetry(`
+      ALTER TABLE joyas
+      ADD COLUMN IF NOT EXISTS categoria VARCHAR(120) DEFAULT 'JOYERÍA',
+      ADD COLUMN IF NOT EXISTS precio_costo NUMERIC(12, 2) DEFAULT 0 CHECK (precio_costo >= 0),
+      ADD COLUMN IF NOT EXISTS descripcion TEXT DEFAULT '',
+      ADD COLUMN IF NOT EXISTS imagen_url TEXT DEFAULT '';
     `);
 
     await queryWithRetry(`
@@ -294,7 +350,7 @@ app.put('/api/users/:email/cart', async (req, res) => {
 // Obtener todas las joyas ordenadas por ID descendente
 app.get('/api/joyas', async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM joyas ORDER BY id DESC');
+    const result = await queryWithRetry('SELECT * FROM joyas ORDER BY id DESC');
     res.json(result.rows);
   } catch (err) {
     console.error(err);
@@ -302,26 +358,41 @@ app.get('/api/joyas', async (req, res) => {
   }
 });
 
-// Insertar una nueva joya en PostgreSQL
+// Insertar una nueva joya en PostgreSQL (con imagen persistente en Cloudinary o URL)
 app.post('/api/joyas', async (req, res) => {
   try {
-    const { nombre, precio } = req.body;
-    const precioNum = Number(precio);
+    const nombre = String(req.body.nombre || req.body.title || '').trim();
+    const categoria = String(req.body.categoria || req.body.category || 'JOYERÍA').trim();
+    const descripcion = String(req.body.descripcion || req.body.desc || '').trim();
+    const precioNum = Number(req.body.precio ?? req.body.priceUsd);
+    const costoNum = Number(req.body.precio_costo ?? req.body.costUsd ?? 0);
+    const imagenBruta = req.body.imagen_url || req.body.img || '';
 
-    if (!nombre || !nombre.trim() || Number.isNaN(precioNum) || precioNum < 0) {
+    if (!nombre || Number.isNaN(precioNum) || precioNum < 0) {
       return res.status(400).json({
         error: 'Debes indicar un nombre válido y un precio numérico mayor o igual a 0',
       });
     }
 
-    const result = await pool.query(
-      'INSERT INTO joyas (nombre, precio) VALUES ($1, $2) RETURNING *',
-      [nombre.trim(), precioNum]
+    const imagenFinal = await resolverImagenJoya(imagenBruta);
+
+    const result = await queryWithRetry(
+      `INSERT INTO joyas (nombre, categoria, precio, precio_costo, descripcion, imagen_url)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *`,
+      [
+        nombre,
+        categoria,
+        precioNum,
+        Number.isFinite(costoNum) && costoNum >= 0 ? costoNum : 0,
+        descripcion,
+        imagenFinal,
+      ]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Error al insertar la joya' });
+    res.status(500).json({ error: 'Error al insertar la joya', detalle: err.message });
   }
 });
 
