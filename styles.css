@@ -26,18 +26,35 @@ html {
 }
 
 body {
+    position: relative;
+    min-height: 100vh;
     font-family: "Poppins", sans-serif;
     background-color: var(--bg-main);
     background-image:
+        radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.16) 0%, rgba(7, 6, 5, 0.1) 48%, rgba(7, 6, 5, 0.72) 100%),
         linear-gradient(180deg, rgba(7, 6, 5, 0.22) 0%, rgba(7, 6, 5, 0.52) 100%),
         var(--bg-jewel-image);
     background-attachment: fixed;
     background-position: center center;
-    background-size: contain;
-    background-repeat: no-repeat;
+    background-size: cover, cover, contain;
+    background-repeat: no-repeat, no-repeat, no-repeat;
     color: var(--text-main);
     padding-bottom: 84px;
     line-height: 1.5;
+}
+
+/* Malla sutil de fondo para dar profundidad cuando fonndo.jpg usa contain */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+        radial-gradient(rgba(212, 175, 55, 0.11) 1px, transparent 1px),
+        radial-gradient(circle at 15% 80%, rgba(184, 139, 58, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 25%, rgba(240, 213, 117, 0.09), transparent 42%);
+    background-size: 28px 28px, 100% 100%, 100% 100%;
 }
 
 body.admin-mode {
