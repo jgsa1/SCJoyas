@@ -43,6 +43,7 @@ body {
     line-height: 1.5;
 }
 
+/* Malla sutil de fondo para dar profundidad cuando fonndo.jpg usa contain */
 body::before {
     content: "";
     position: fixed;
@@ -165,21 +166,14 @@ body.admin-mode {
     display: flex;
     align-items: center;
     justify-content: center;
-    max-height: 68px;
+    max-height: 52px;
 }
 
 .brand-logo-svg {
-    height: 60px;
+    height: 44px;
     width: auto;
-    max-width: 265px;
+    max-width: 190px;
     display: block;
-    filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.38));
-    transition: transform 0.25s ease, filter 0.25s ease;
-}
-
-.brand-logo-svg:hover {
-    transform: scale(1.03);
-    filter: drop-shadow(0 0 16px rgba(240, 213, 117, 0.6));
 }
 
 .header-right-actions {
@@ -454,7 +448,7 @@ body.admin-mode {
 /* Tira rápida tipo app */
 .app-highlights-strip {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 10px;
     margin-bottom: 14px;
 }
