@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SC Joyas — Accesorios</title>
-    <link rel="stylesheet" href="styles.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body id="top">
 
@@ -14,7 +14,7 @@
     <div class="ticker-banner" aria-label="Información de envíos y ventas">
         <div class="ticker-track">
             <div class="ticker-group">
-                <span><i class='bx bxs-truck'></i> Envíos a toda Venezuela</span>
+                <span><i class="bx bxs-truck"></i> Envíos a toda Venezuela</span>
                 <span>•</span>
                 <span>Precio al detal y al mayor</span>
                 <span>•</span>
@@ -24,7 +24,7 @@
                 <span>•</span>
             </div>
             <div class="ticker-group" aria-hidden="true">
-                <span><i class='bx bxs-truck'></i> Envíos a toda Venezuela</span>
+                <span><i class="bx bxs-truck"></i> Envíos a toda Venezuela</span>
                 <span>•</span>
                 <span>Precio al detal y al mayor</span>
                 <span>•</span>
@@ -44,28 +44,41 @@
     <!-- Header Principal -->
     <header class="navbar">
         <button class="menu-btn" id="openMenuBtn" type="button">
-            <i class='bx bx-menu'></i>
+            <i class="bx bx-menu"></i>
             <span>MENÚ</span>
         </button>
 
         <div class="logo" id="brandLogo">
-            <svg class="brand-logo-svg" viewBox="0 0 240 62" role="img" aria-label="SC Joyas — Tu esencia, puesta.">
-                <rect x="2" y="2" width="236" height="58" rx="14" fill="#fffdf8" stroke="#d4a652" stroke-width="1.5"/>
-                <circle cx="34" cy="31" r="17" fill="#f5ead4" stroke="#b88b3a" stroke-width="1.8"/>
-                <polygon points="34,19 44,31 34,43 24,31" fill="#e5ba67" stroke="#966d24" stroke-width="1.5"/>
-                <circle cx="34" cy="31" r="4" fill="#fffdf8"/>
-                <text x="60" y="29" font-family="Poppins, sans-serif" font-size="16" font-weight="600" fill="#1f1b16" letter-spacing="0.6">SC JOYAS</text>
-                <text x="60" y="45" font-family="Poppins, sans-serif" font-size="9.5" font-weight="500" fill="#966d24" letter-spacing="0.4">TU ESENCIA, PUESTA</text>
+            <svg class="brand-logo-svg" viewBox="0 0 300 76" role="img" aria-label="SC Joyas — Tu esencia, puesta.">
+                <defs>
+                    <linearGradient id="goldFrameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f7e08a"/>
+                        <stop offset="50%" stop-color="#d4af37"/>
+                        <stop offset="100%" stop-color="#9e7323"/>
+                    </linearGradient>
+                    <linearGradient id="gemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fff0b3"/>
+                        <stop offset="55%" stop-color="#e5ba67"/>
+                        <stop offset="100%" stop-color="#a87928"/>
+                    </linearGradient>
+                </defs>
+                <rect x="2" y="2" width="296" height="72" rx="18" fill="#17120a" stroke="url(#goldFrameGrad)" stroke-width="2.2"/>
+                <circle cx="42" cy="38" r="22" fill="#261d10" stroke="url(#goldFrameGrad)" stroke-width="2.2"/>
+                <polygon points="42,21 56,38 42,55 28,38" fill="url(#gemGrad)" stroke="#f7e08a" stroke-width="1.4"/>
+                <polygon points="42,27 50,38 42,49 34,38" fill="#261d10" opacity="0.32"/>
+                <circle cx="42" cy="38" r="4.5" fill="#17120a"/>
+                <text x="74" y="36" font-family="Poppins, sans-serif" font-size="21" font-weight="700" fill="#fff6df" letter-spacing="1.2">SC JOYAS</text>
+                <text x="74" y="55" font-family="Poppins, sans-serif" font-size="11" font-weight="600" fill="#f5d777" letter-spacing="1">TU ESENCIA, PUESTA</text>
             </svg>
         </div>
 
         <div class="header-right-actions">
             <button type="button" class="admin-return-btn" id="returnClientBtn" hidden>
-                <i class='bx bx-user'></i>
+                <i class="bx bx-user"></i>
                 <span>Mi Panel</span>
             </button>
             <button type="button" class="cart-icon" id="cartBtn" title="Ver carrito">
-                <i class='bx bx-cart'></i>
+                <i class="bx bx-cart"></i>
                 <span class="cart-badge" id="cartCount">0</span>
             </button>
         </div>
@@ -76,7 +89,7 @@
     <aside class="side-drawer" id="sideDrawer">
         <div class="drawer-search">
             <input type="text" id="drawerSearchInput" placeholder="Buscar categoría o accesorio">
-            <i class='bx bx-search'></i>
+            <i class="bx bx-search"></i>
         </div>
 
         <div class="drawer-tabs">
@@ -89,28 +102,28 @@
             <li><a href="#catalogo" id="navTiendaLink">TIENDA</a></li>
             <li class="has-sub">
                 <a href="#comoPedir" id="navInfoLink">INFORMACIÓN</a>
-                <i class='bx bx-chevron-right'></i>
+                <i class="bx bx-chevron-right"></i>
             </li>
             <li class="drawer-contact-item">
                 <button type="button" class="drawer-contact-toggle" id="navContactoBtn" aria-expanded="false">
                     <span class="drawer-contact-label">
-                        <i class='bx bxs-contact'></i>
+                        <i class="bx bxs-contact"></i>
                         <span>CONTACTO</span>
                     </span>
-                    <i class='bx bx-chevron-down' id="contactoChevron"></i>
+                    <i class="bx bx-chevron-down" id="contactoChevron"></i>
                 </button>
                 <div class="drawer-contact-box" id="drawerContactoBox" hidden>
                     <a href="mailto:SCJoyas2026@gmail.com" class="drawer-contact-link">
-                        <i class='bx bx-envelope'></i>
+                        <i class="bx bx-envelope"></i>
                         <span>SCJoyas2026@gmail.com</span>
                     </a>
                     <a href="https://wa.me/584224152080?text=Hola%20SC%20Joyas%2C%20quiero%20escribirles." target="_blank" rel="noopener noreferrer" class="drawer-contact-link" id="drawerWhatsappLink">
-                        <i class='bx bxl-whatsapp'></i>
+                        <i class="bx bxl-whatsapp"></i>
                         <span>WhatsApp: 0422 415 2080</span>
                     </a>
                 </div>
             </li>
-            <li><a href="#" id="drawerAuthLink"><i class='bx bx-user'></i> INICIAR SESIÓN / REGISTRARSE</a></li>
+            <li><a href="#" id="drawerAuthLink"><i class="bx bx-user"></i> INICIAR SESIÓN / REGISTRARSE</a></li>
         </ul>
 
         <ul class="drawer-list" id="cat-content">
@@ -134,19 +147,15 @@
         <!-- Accesos rápidos tipo app -->
         <section class="app-highlights-strip" id="appHighlightsStrip" aria-label="Destacados rápidos">
             <button type="button" class="app-story-chip" data-filter-type="promo" data-category="SETS DE REGALO">
-                <span class="app-story-icon"><i class='bx bxs-gift'></i></span>
+                <span class="app-story-icon"><i class="bx bxs-gift"></i></span>
                 <span>Promo</span>
             </button>
             <button type="button" class="app-story-chip" data-filter-type="mayor" data-category="">
-                <span class="app-story-icon"><i class='bx bxs-package'></i></span>
+                <span class="app-story-icon"><i class="bx bxs-package"></i></span>
                 <span>Al mayor</span>
             </button>
-            <button type="button" class="app-story-chip" data-filter-type="combos" data-category="SETS DE REGALO">
-                <span class="app-story-icon"><i class='bx bxs-sparkles'></i></span>
-                <span>Combos</span>
-            </button>
             <button type="button" class="app-story-chip" data-filter-type="envio" data-category="">
-                <span class="app-story-icon"><i class='bx bxs-truck'></i></span>
+                <span class="app-story-icon"><i class="bx bxs-truck"></i></span>
                 <span>Envío VE</span>
             </button>
         </section>
@@ -155,7 +164,7 @@
         <section class="budget-filter-card" id="storeBudgetFilterBar">
             <div class="budget-card-top">
                 <div class="budget-title-wrap">
-                    <span class="budget-icon-badge"><i class='bx bx-wallet-alt'></i></span>
+                    <span class="budget-icon-badge"><i class="bx bx-wallet-alt"></i></span>
                     <div>
                         <label for="budgetMaxInput" class="budget-title">Presupuesto máximo</label>
                         <p class="budget-sub">Filtra piezas según tu monto en dólares y mira su referencia en Bs.</p>
@@ -189,10 +198,10 @@
                 </div>
                 <div class="showcase-controls">
                     <button type="button" class="showcase-arrow-btn" id="showcasePrevBtn" aria-label="Desplazar vitrina a la izquierda">
-                        <i class='bx bx-chevron-left'></i>
+                        <i class="bx bx-chevron-left"></i>
                     </button>
                     <button type="button" class="showcase-arrow-btn" id="showcaseNextBtn" aria-label="Desplazar vitrina a la derecha">
-                        <i class='bx bx-chevron-right'></i>
+                        <i class="bx bx-chevron-right"></i>
                     </button>
                 </div>
             </div>
@@ -229,7 +238,7 @@
         <!-- Carrito Activo en la Tienda -->
         <section class="store-cart-section" id="storeCartSection">
             <div class="store-cart-header">
-                <h3><i class='bx bx-cart'></i> Carrito de compras</h3>
+                <h3><i class="bx bx-cart"></i> Carrito de compras</h3>
                 <span class="cart-chip" id="storeCartUnitsBadge">0 art.</span>
             </div>
             <div id="storeCartItems"></div>
@@ -241,7 +250,7 @@
                 <div class="cart-footer-actions">
                     <button type="button" class="btn-outline" id="clearCartBtn">Vaciar carrito</button>
                     <a href="#" class="whatsapp-order-btn" id="whatsappOrderBtn" target="_blank" rel="noopener noreferrer">
-                        <i class='bx bxl-whatsapp'></i> Pedir por WhatsApp
+                        <i class="bx bxl-whatsapp"></i> Pedir por WhatsApp
                     </a>
                 </div>
             </div>
@@ -264,8 +273,8 @@
                 </div>
             </div>
             <div class="brand-footer-bottom">
-                <span><i class='bx bx-envelope'></i> SCJoyas2026@gmail.com</span>
-                <span><i class='bx bxl-whatsapp'></i> 0422 415 2080</span>
+                <span><i class="bx bx-envelope"></i> SCJoyas2026@gmail.com</span>
+                <span><i class="bx bxl-whatsapp"></i> 0422 415 2080</span>
                 <span>Precios referenciales según tasa BCV</span>
             </div>
         </footer>
@@ -281,15 +290,15 @@
             </div>
             <div class="admin-dash-actions">
                 <button type="button" class="btn-outline" id="clientBackToStoreBtn">
-                    <i class='bx bx-store'></i> Ver tienda
+                    <i class="bx bx-store"></i> Ver tienda
                 </button>
                 <button type="button" class="btn-danger-sm" id="clientLogoutBtn">Salir</button>
             </div>
         </div>
 
         <div class="admin-card">
-            <h3><i class='bx bx-category'></i> Menú y Categorías Completas</h3>
-            <div class="cart-footer-actions" id="clientCategoryBar" style="flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <h3><i class="bx bx-category"></i> Menú y Categorías Completas</h3>
+            <div class="cart-footer-actions" id="clientCategoryBar">
                 <button type="button" class="btn-outline client-cat-btn" data-category="">VER TODO</button>
                 <button type="button" class="btn-outline client-cat-btn" data-category="ARETES Y TOPOS">ARETES Y TOPOS</button>
                 <button type="button" class="btn-outline client-cat-btn" data-category="COLLARES Y CADENAS">COLLARES Y CADENAS</button>
@@ -302,23 +311,23 @@
 
         <div class="admin-card">
             <div class="mosaic-top-bar">
-                <h3 id="clientCatalogTitle"><i class='bx bx-diamond'></i> Catálogo de Accesorios</h3>
+                <h3 id="clientCatalogTitle"><i class="bx bx-diamond"></i> Catálogo de Accesorios</h3>
                 <span class="cart-chip" id="clientCatalogCountBadge">0 art.</span>
             </div>
-            <div class="admin-inline-row" style="margin-top:10px;">
+            <div class="admin-inline-row client-filter-row">
                 <input type="number" step="0.01" min="0" id="clientBudgetMaxInput" placeholder="Presupuesto máx. $ (Ej. 3 o 5)">
                 <button type="button" class="btn-outline" id="clientClearBudgetBtn">Limpiar</button>
             </div>
-            <div class="extra-products-grid" id="clientCatalogGrid" style="margin-top:12px;"></div>
+            <div class="extra-products-grid client-grid-spaced" id="clientCatalogGrid"></div>
         </div>
 
         <div class="admin-card" id="clientCartPanel">
             <div class="mosaic-top-bar">
-                <h3><i class='bx bx-cart'></i> Mi Carrito</h3>
+                <h3><i class="bx bx-cart"></i> Mi Carrito</h3>
                 <span class="cart-chip" id="clientCartUnitsBadge">0 art.</span>
             </div>
-            <div id="clientCartItems" style="margin-top:10px;"></div>
-            <div class="store-cart-footer" id="clientCartFooter" hidden style="margin-top:14px;">
+            <div id="clientCartItems" class="client-grid-spaced"></div>
+            <div class="store-cart-footer" id="clientCartFooter" hidden>
                 <div class="store-cart-total">
                     <span>Total a pagar:</span>
                     <strong id="clientCartTotalText">$0.00 (0,00 Bs.)</strong>
@@ -326,7 +335,7 @@
                 <div class="cart-footer-actions">
                     <button type="button" class="btn-outline" id="clientClearCartBtn">Vaciar carrito</button>
                     <a href="#" class="whatsapp-order-btn" id="clientWhatsappOrderBtn" target="_blank" rel="noopener noreferrer">
-                        <i class='bx bxl-whatsapp'></i> Pedir por WhatsApp
+                        <i class="bx bxl-whatsapp"></i> Pedir por WhatsApp
                     </a>
                 </div>
             </div>
@@ -343,7 +352,7 @@
             </div>
             <div class="admin-dash-actions">
                 <button type="button" class="btn-outline" id="backToStoreBtn">
-                    <i class='bx bx-store'></i> Ver tienda
+                    <i class="bx bx-store"></i> Ver tienda
                 </button>
                 <button type="button" class="btn-danger-sm" id="dashLogoutBtn">Salir</button>
             </div>
@@ -361,13 +370,13 @@
         </div>
 
         <div class="admin-card">
-            <h3><i class='bx bx-group'></i> Personas registradas y carrito de cada una</h3>
+            <h3><i class="bx bx-group"></i> Personas registradas y carrito de cada una</h3>
             <div class="users-list" id="adminUsersList"></div>
         </div>
 
         <div class="admin-card">
-            <h3><i class='bx bx-dollar-circle'></i> Tasa del día (BCV) y WhatsApp</h3>
-            <div class="admin-inline-row" style="margin-bottom:10px;">
+            <h3><i class="bx bx-dollar-circle"></i> Tasa del día (BCV) y WhatsApp</h3>
+            <div class="admin-inline-row admin-rate-row">
                 <input type="number" step="0.01" min="1" id="adminRateInput" placeholder="919.82">
                 <button type="button" class="admin-btn-secondary" id="saveRateBtn">Guardar tasa</button>
             </div>
@@ -381,13 +390,13 @@
         <div class="admin-card" id="batchUploadCard">
             <div class="mosaic-top-bar">
                 <div>
-                    <h3><i class='bx bx-layer-plus'></i> Carga rápida por categoría (múltiples modelos)</h3>
+                    <h3><i class="bx bx-layer-plus"></i> Carga rápida por categoría (múltiples modelos)</h3>
                     <p class="collage-sub">Elige la categoría, selecciona varias fotos a la vez y asigna nombre y precio a cada modelo sin repetir uno por uno.</p>
                 </div>
                 <span class="cart-chip" id="batchDraftCountBadge">0 modelos</span>
             </div>
 
-            <div class="admin-two-cols" style="margin-top:12px;">
+            <div class="admin-two-cols batch-top-cols">
                 <div class="form-group">
                     <label for="batchCategorySelect">1. Categoría destino</label>
                     <select id="batchCategorySelect" class="admin-select">
@@ -405,10 +414,10 @@
                     <div class="admin-inline-row">
                         <input type="file" id="batchFilesInput" accept="image/*" multiple hidden>
                         <button type="button" class="admin-btn-secondary" id="batchPickFilesBtn">
-                            <i class='bx bx-images'></i> Elegir varias fotos
+                            <i class="bx bx-images"></i> Elegir varias fotos
                         </button>
                         <button type="button" class="btn-outline" id="batchAddBlankBtn">
-                            <i class='bx bx-plus'></i> Modelo sin foto
+                            <i class="bx bx-plus"></i> Modelo sin foto
                         </button>
                     </div>
                 </div>
@@ -435,7 +444,7 @@
 
         <!-- Agregar accesorio individual -->
         <div class="admin-card">
-            <h3><i class='bx bx-plus-circle'></i> Agregar accesorio individual</h3>
+            <h3><i class="bx bx-plus-circle"></i> Agregar accesorio individual</h3>
             <form id="addProductForm">
                 <div class="form-group">
                     <label for="newProdCategory">1. Selecciona la categoría</label>
@@ -472,7 +481,7 @@
                         <div class="admin-inline-row">
                             <input type="file" id="newProdFile" accept="image/*" hidden>
                             <button type="button" class="admin-btn-secondary" id="pickFileBtn" disabled>
-                                <i class='bx bx-upload'></i> Cargar foto
+                                <i class="bx bx-upload"></i> Cargar foto
                             </button>
                         </div>
                         <small class="form-status" id="imgSaveStatus">Primero selecciona una categoría arriba.</small>
@@ -502,7 +511,7 @@
         </div>
 
         <div class="admin-card">
-            <h3><i class='bx bx-image-alt'></i> Accesorios cargados</h3>
+            <h3><i class="bx bx-image-alt"></i> Accesorios cargados</h3>
             <div class="admin-products-manage" id="adminProductsManageList"></div>
         </div>
     </section>
@@ -513,7 +522,7 @@
             <div class="support-panel-header">
                 <strong>Atención al Cliente</strong>
                 <button type="button" class="support-close-btn" id="closeSupportPanelBtn" aria-label="Cerrar atención al cliente">
-                    <i class='bx bx-x'></i>
+                    <i class="bx bx-x"></i>
                 </button>
             </div>
 
@@ -535,15 +544,15 @@
                 <option value="Otro requerimiento">Otro requerimiento</option>
             </select>
             <a href="#" class="support-send-btn" id="supportWhatsappSendBtn" target="_blank" rel="noopener noreferrer">
-                <i class='bx bxl-whatsapp'></i>
+                <i class="bx bxl-whatsapp"></i>
                 <span>Ir a Atención al Cliente</span>
             </a>
         </div>
 
         <button type="button" class="support-float-btn" id="supportFloatBtn" aria-expanded="false" aria-label="Atención al cliente">
             <span class="support-face-mic" aria-hidden="true">
-                <i class='bx bx-smile'></i>
-                <i class='bx bx-microphone support-mic-badge'></i>
+                <i class="bx bx-smile"></i>
+                <i class="bx bx-microphone support-mic-badge"></i>
             </span>
             <span>Atención al cliente</span>
         </button>
@@ -552,26 +561,26 @@
     <!-- Barra de Navegación Inferior Fija -->
     <nav class="bottom-nav" id="bottomNav">
         <a href="#top" class="bottom-item active" id="bottomStoreLink">
-            <i class='bx bx-home'></i>
+            <i class="bx bx-home"></i>
             <span>Inicio</span>
         </a>
         <a href="#catalogo" class="bottom-item" id="bottomCategoryLink">
-            <i class='bx bx-category'></i>
+            <i class="bx bx-category"></i>
             <span>Categorías</span>
         </a>
         <a href="#search" class="bottom-item" id="bottomSearchLink">
-            <i class='bx bx-search'></i>
+            <i class="bx bx-search"></i>
             <span>Buscar</span>
         </a>
         <a href="#storeCartSection" class="bottom-item" id="bottomCartLink">
             <div class="bottom-cart-wrap">
-                <i class='bx bx-cart'></i>
+                <i class="bx bx-cart"></i>
                 <span class="cart-badge small" id="bottomCartCount">0</span>
             </div>
             <span>Carrito</span>
         </a>
         <a href="#comoPedir" class="bottom-item" id="bottomHowToOrderLink">
-            <i class='bx bx-help-circle'></i>
+            <i class="bx bx-help-circle"></i>
             <span>Cómo pedir</span>
         </a>
     </nav>
@@ -580,7 +589,7 @@
     <div class="auth-backdrop" id="authBackdrop" aria-hidden="true">
         <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
             <button type="button" class="auth-close" id="closeAuthBtn" aria-label="Cerrar ventana">
-                <i class='bx bx-x'></i>
+                <i class="bx bx-x"></i>
             </button>
 
             <h2 id="authTitle">Iniciar sesión</h2>
@@ -622,6 +631,6 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="js/script.js"></script>
 </body>
 </html>
