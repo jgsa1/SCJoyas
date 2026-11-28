@@ -95,6 +95,32 @@ let guestCart = [];
 let pendingProductImage = '';
 let batchDraftItems = [];
 let activeAuthMode = 'login';
+let activeSupportFaqQuestion = '';
+
+function sanitizeWhatsappPhone(rawPhone) {
+    let digits = String(rawPhone || '').replace(/\D+/g, '');
+    if (digits.startsWith('00')) {
+        digits = digits.slice(2);
+    }
+    if (digits.startsWith('0') && digits.length === 11) {
+        digits = `58${digits.slice(1)}`;
+    }
+    return digits || DEFAULT_WHATSAPP;
+}
+
+function createWhatsappUrl(messageText) {
+    const phone = sanitizeWhatsappPhone(currentWhatsapp);
+    const encodedText = encodeURIComponent(String(messageText || '').trim());
+    return `https://api.whatsapp.com/send?phone=${phone}&text=${encodedText}`;
+}
+
+function openWhatsappMessage(messageText) {
+    const url = createWhatsappUrl(messageText);
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+        window.location.href = url;
+    }
+}
 
 function loadStorage(key, fallback) {
     try {
@@ -114,41 +140,41 @@ function saveStorage(key, value) {
 function getJewelPrototypeSvg(kind = 'collar') {
     const innerMap = {
         aretes: `
-            <circle cx="80" cy="48" r="7" fill="none" stroke="#d4af37" stroke-width="4"/>
-            <circle cx="80" cy="86" r="24" fill="none" stroke="#f0d575" stroke-width="5.5"/>
-            <circle cx="140" cy="48" r="7" fill="none" stroke="#d4af37" stroke-width="4"/>
-            <circle cx="140" cy="86" r="24" fill="none" stroke="#f0d575" stroke-width="5.5"/>
+            <circle cx="80" cy="48" r="7" fill="none" stroke="#b88b3a" stroke-width="4"/>
+            <circle cx="80" cy="86" r="24" fill="none" stroke="#d9aa52" stroke-width="5.5"/>
+            <circle cx="140" cy="48" r="7" fill="none" stroke="#b88b3a" stroke-width="4"/>
+            <circle cx="140" cy="86" r="24" fill="none" stroke="#d9aa52" stroke-width="5.5"/>
         `,
         collar: `
-            <path d="M52 38 Q110 105 168 38" fill="none" stroke="#d4af37" stroke-width="4.5" stroke-linecap="round"/>
-            <polygon points="110,74 125,94 110,114 95,94" fill="#e5ba67" stroke="#f0d575" stroke-width="2.5"/>
+            <path d="M52 38 Q110 105 168 38" fill="none" stroke="#c8963e" stroke-width="4.5" stroke-linecap="round"/>
+            <polygon points="110,74 125,94 110,114 95,94" fill="#e5ba67" stroke="#966d24" stroke-width="2.5"/>
         `,
         pulsera: `
-            <ellipse cx="110" cy="76" rx="54" ry="26" fill="none" stroke="#d4af37" stroke-width="7"/>
-            <circle cx="110" cy="102" r="7" fill="#f3d28e" stroke="#b88b3a" stroke-width="2"/>
+            <ellipse cx="110" cy="76" rx="54" ry="26" fill="none" stroke="#c8963e" stroke-width="7"/>
+            <circle cx="110" cy="102" r="7" fill="#f3d28e" stroke="#966d24" stroke-width="2"/>
         `,
         anillo: `
-            <circle cx="110" cy="84" r="30" fill="none" stroke="#d4af37" stroke-width="6"/>
-            <polygon points="110,36 123,48 110,60 97,48" fill="#f6dfa8" stroke="#b88b3a" stroke-width="2.2"/>
+            <circle cx="110" cy="84" r="30" fill="none" stroke="#c8963e" stroke-width="6"/>
+            <polygon points="110,36 123,48 110,60 97,48" fill="#f6dfa8" stroke="#966d24" stroke-width="2.2"/>
         `,
         reloj: `
-            <circle cx="110" cy="70" r="32" fill="#18140e" stroke="#d4af37" stroke-width="5"/>
-            <line x1="110" y1="70" x2="110" y2="52" stroke="#f7f1e3" stroke-width="3" stroke-linecap="round"/>
-            <line x1="110" y1="70" x2="125" y2="76" stroke="#f0d575" stroke-width="2.5" stroke-linecap="round"/>
-            <rect x="97" y="18" width="26" height="20" rx="4" fill="#d4af37"/>
-            <rect x="97" y="102" width="26" height="20" rx="4" fill="#d4af37"/>
+            <circle cx="110" cy="70" r="32" fill="#fffdf8" stroke="#b88b3a" stroke-width="5"/>
+            <line x1="110" y1="70" x2="110" y2="52" stroke="#1f1b16" stroke-width="3" stroke-linecap="round"/>
+            <line x1="110" y1="70" x2="125" y2="76" stroke="#966d24" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="97" y="18" width="26" height="20" rx="4" fill="#d9aa52"/>
+            <rect x="97" y="102" width="26" height="20" rx="4" fill="#d9aa52"/>
         `,
         combo: `
-            <path d="M56 44 Q95 92 134 44" fill="none" stroke="#d4af37" stroke-width="4"/>
-            <circle cx="95" cy="76" r="10" fill="#e5ba67" stroke="#f0d575" stroke-width="2"/>
-            <circle cx="158" cy="78" r="16" fill="none" stroke="#f0d575" stroke-width="4.5"/>
+            <path d="M56 44 Q95 92 134 44" fill="none" stroke="#c8963e" stroke-width="4"/>
+            <circle cx="95" cy="76" r="10" fill="#e5ba67" stroke="#966d24" stroke-width="2"/>
+            <circle cx="158" cy="78" r="16" fill="none" stroke="#d9aa52" stroke-width="4.5"/>
         `
     };
     const art = innerMap[kind] || innerMap.collar;
     return `
         <svg class="showcase-art-svg" viewBox="0 0 220 140" role="img" aria-label="Ilustración prototipo de joyería">
-            <rect width="220" height="140" fill="#15110c"/>
-            <circle cx="110" cy="70" r="52" fill="#261f14" opacity="0.75"/>
+            <rect width="220" height="140" fill="#f7f1e6"/>
+            <circle cx="110" cy="70" r="52" fill="#efe2ca" opacity="0.65"/>
             ${art}
         </svg>
     `;
@@ -312,15 +338,18 @@ function clearCart() {
     setActiveCart([]);
 }
 
-function buildWhatsappOrderUrl(cartItems) {
+function buildOrderMessageText(cartItems) {
     const totalUsd = cartItems.reduce((acc, item) => acc + item.priceUsd * item.qty, 0);
     const lines = cartItems.map((item) => `- ${item.qty}x ${item.title} (${formatUsd(item.priceUsd * item.qty)})`);
-    const text = [
+    return [
         'Hola SC Joyas, quiero hacer este pedido:',
         ...lines,
         `Total: ${formatUsd(totalUsd)} (${formatBs(totalUsd)})`
     ].join('\n');
-    return `https://wa.me/${currentWhatsapp}?text=${encodeURIComponent(text)}`;
+}
+
+function buildWhatsappOrderUrl(cartItems) {
+    return createWhatsappUrl(buildOrderMessageText(cartItems));
 }
 
 function renderCart() {
@@ -604,8 +633,8 @@ function updateSessionUI() {
 
     if (drawerAuthLink) {
         drawerAuthLink.innerHTML = isLoggedIn
-            ? `<i class="bx bx-user-check"></i> ${isAdmin ? 'PANEL ADMIN' : 'MI CUENTA'} (${currentSession.name || currentSession.email})`
-            : `<i class="bx bx-user"></i> INICIAR SESIÓN / REGISTRARSE`;
+            ? `<i class='bx bx-user-check'></i> ${isAdmin ? 'PANEL ADMIN' : 'MI CUENTA'} (${currentSession.name || currentSession.email})`
+            : `<i class='bx bx-user'></i> INICIAR SESIÓN / REGISTRARSE`;
     }
 
     if (authForm) authForm.hidden = isLoggedIn;
@@ -647,7 +676,7 @@ function renderClientDashboard() {
     if (nameEl) nameEl.textContent = `Hola, ${currentSession.name || 'Cliente'}`;
     if (emailEl) emailEl.textContent = currentSession.email;
     if (titleEl) {
-        titleEl.innerHTML = `<i class="bx bx-diamond"></i> ${selectedCategoryFilter || 'Todos los Accesorios'}`;
+        titleEl.innerHTML = `<i class='bx bx-diamond'></i> ${selectedCategoryFilter || 'Todos los Accesorios'}`;
     }
 
     const filtered = getFilteredProducts();
@@ -756,11 +785,8 @@ function deleteProductById(prodId) {
     renderAdminDashboard();
 }
 
-function updateSupportWhatsappLink(selectedFaqQuestion = '') {
+function buildSupportMessageText(selectedFaqQuestion = '') {
     const selectEl = document.getElementById('supportRequestType');
-    const sendBtn = document.getElementById('supportWhatsappSendBtn');
-    if (!sendBtn) return;
-
     const reqType = selectEl ? selectEl.value : 'Consulta de pedido';
     const messageParts = [
         'Hola SC Joyas, necesito atención al cliente.',
@@ -769,12 +795,21 @@ function updateSupportWhatsappLink(selectedFaqQuestion = '') {
     if (selectedFaqQuestion) {
         messageParts.push(`Consulta: ${selectedFaqQuestion}`);
     }
-    sendBtn.href = `https://wa.me/${currentWhatsapp}?text=${encodeURIComponent(messageParts.join('\n'))}`;
+    return messageParts.join('\n');
+}
+
+function updateSupportWhatsappLink(selectedFaqQuestion = '') {
+    if (selectedFaqQuestion) {
+        activeSupportFaqQuestion = selectedFaqQuestion;
+    }
+    const sendBtn = document.getElementById('supportWhatsappSendBtn');
+    if (!sendBtn) return;
+    sendBtn.href = createWhatsappUrl(buildSupportMessageText(activeSupportFaqQuestion));
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     currentBcvRate = Number(loadStorage(STORAGE_KEYS.rate, DEFAULT_BCV_RATE)) || DEFAULT_BCV_RATE;
-    currentWhatsapp = String(loadStorage(STORAGE_KEYS.whatsapp, DEFAULT_WHATSAPP) || DEFAULT_WHATSAPP);
+    currentWhatsapp = sanitizeWhatsappPhone(loadStorage(STORAGE_KEYS.whatsapp, DEFAULT_WHATSAPP));
     productsList = loadStorage(STORAGE_KEYS.products, SAMPLE_PRODUCTS);
     if (!Array.isArray(productsList) || productsList.length === 0) {
         productsList = [...SAMPLE_PRODUCTS];
@@ -790,6 +825,47 @@ document.addEventListener('DOMContentLoaded', () => {
     updateSessionUI();
     syncBcvRate();
     updateSupportWhatsappLink();
+
+    // Disparadores directos de WhatsApp (Pedido tienda, Pedido cliente y Soporte)
+    const waOrderBtn = document.getElementById('whatsappOrderBtn');
+    if (waOrderBtn) {
+        waOrderBtn.addEventListener('click', (e) => {
+            const cart = getActiveCart();
+            if (!cart.length) {
+                e.preventDefault();
+                return;
+            }
+            const msg = buildOrderMessageText(cart);
+            waOrderBtn.href = createWhatsappUrl(msg);
+            e.preventDefault();
+            openWhatsappMessage(msg);
+        });
+    }
+
+    const clientWaOrderBtn = document.getElementById('clientWhatsappOrderBtn');
+    if (clientWaOrderBtn) {
+        clientWaOrderBtn.addEventListener('click', (e) => {
+            const cart = getActiveCart();
+            if (!cart.length) {
+                e.preventDefault();
+                return;
+            }
+            const msg = buildOrderMessageText(cart);
+            clientWaOrderBtn.href = createWhatsappUrl(msg);
+            e.preventDefault();
+            openWhatsappMessage(msg);
+        });
+    }
+
+    const supportWhatsappSendBtn = document.getElementById('supportWhatsappSendBtn');
+    if (supportWhatsappSendBtn) {
+        supportWhatsappSendBtn.addEventListener('click', (e) => {
+            const msg = buildSupportMessageText(activeSupportFaqQuestion);
+            supportWhatsappSendBtn.href = createWhatsappUrl(msg);
+            e.preventDefault();
+            openWhatsappMessage(msg);
+        });
+    }
 
     // Menú lateral
     const openMenuBtn = document.getElementById('openMenuBtn');
@@ -945,7 +1021,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     if (supportRequestType) {
-        supportRequestType.addEventListener('change', () => updateSupportWhatsappLink());
+        supportRequestType.addEventListener('change', () => updateSupportWhatsappLink(activeSupportFaqQuestion));
     }
     document.querySelectorAll('.support-faq-btn').forEach((faqBtn) => {
         faqBtn.addEventListener('click', () => {
@@ -1204,12 +1280,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (saveWhatsappBtn && adminWhatsappInput) {
         saveWhatsappBtn.addEventListener('click', () => {
-            const clean = String(adminWhatsappInput.value || '').replace(/\D+/g, '');
-            if (clean) {
-                currentWhatsapp = clean;
-                saveStorage(STORAGE_KEYS.whatsapp, currentWhatsapp);
-                updateSupportWhatsappLink();
-            }
+            const clean = sanitizeWhatsappPhone(adminWhatsappInput.value);
+            currentWhatsapp = clean;
+            adminWhatsappInput.value = clean;
+            saveStorage(STORAGE_KEYS.whatsapp, currentWhatsapp);
+            updateSupportWhatsappLink(activeSupportFaqQuestion);
+            renderCart();
+            renderClientDashboard();
         });
     }
 
