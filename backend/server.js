@@ -17,7 +17,20 @@ app.use(express.static(path.join(__dirname, '..')));
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false,
+  connectionTimeoutMillis: 10000,
 });
+
+// Reintenta consultas si el compute de Neon estaba suspendido y está despertando
+async function queryWithRetry(sql, params = [], retries = 2) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await pool.query(sql, params);
+    } catch (err) {
+      if (attempt === retries) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+    }
+  }
+}
 
 const INTERVALO_TASA_DIARIA_MS = 24 * 60 * 60 * 1000;
 
@@ -80,7 +93,7 @@ async function obtenerTasaBcvDiaria(forzar = false) {
 // Crea las tablas joyas y usuarios si aún no existen en PostgreSQL
 async function inicializarBaseDeDatos() {
   try {
-    await pool.query(`
+    await queryWithRetry(`
       CREATE TABLE IF NOT EXISTS joyas (
         id SERIAL PRIMARY KEY,
         nombre VARCHAR(255) NOT NULL,
@@ -89,7 +102,7 @@ async function inicializarBaseDeDatos() {
       );
     `);
 
-    await pool.query(`
+    await queryWithRetry(`
       CREATE TABLE IF NOT EXISTS usuarios (
         id SERIAL PRIMARY KEY,
         nombre VARCHAR(255) NOT NULL,
@@ -101,7 +114,7 @@ async function inicializarBaseDeDatos() {
       );
     `);
 
-    await pool.query(`
+    await queryWithRetry(`
       CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_correo_lower
       ON usuarios (LOWER(TRIM(correo)));
     `);
@@ -112,6 +125,16 @@ async function inicializarBaseDeDatos() {
   }
 }
 
+// Ruta ligera de pulso para mantener activo Render (ping cada 10-12 min)
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    ok: true,
+    status: 'awake',
+    uptime: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // Ruta de verificación de estado del backend
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'API de SC Joyas activa' });
@@ -120,7 +143,7 @@ app.get('/api/health', (req, res) => {
 // Ruta de verificación de conexión a PostgreSQL
 app.get('/api/health/db', async (req, res) => {
   try {
-    const result = await pool.query('SELECT NOW() AS hora_servidor');
+    const result = await queryWithRetry('SELECT NOW() AS hora_servidor');
     res.json({ connected: true, data: result.rows[0] });
   } catch (err) {
     res.status(500).json({ connected: false, error: err.message });
